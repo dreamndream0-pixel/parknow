@@ -123,7 +123,7 @@
     el('span', { class: 'sheet-grip', 'aria-hidden': 'true' }),
     el('h2', { class: 'bar-title', text: '聯絡客服' }),
     el('a', { class: 'help-row', href: 'tel:0800899969' }, Fugo.icon('phone'),
-      el('span', null, el('strong', { text: '撥打客服專線' }), el('small', { text: '0800-899-969・免付費' })), Fugo.icon('chev-r', 'dr-chev')),
+      el('span', null, el('strong', { text: '撥打客服專線' }), el('small', { text: '0800-899-969' })), Fugo.icon('chev-r', 'dr-chev')),
     lineUrl ? el('a', { class: 'help-row', href: lineUrl, target: '_blank', rel: 'noopener noreferrer' }, el('img', { src: 'assets/line-icon.png', alt: '', class: 'help-line' }),
       el('span', null, el('strong', { text: 'LINE 線上客服' }), el('small', { text: '@980gulhj' })), Fugo.icon('chev-r', 'dr-chev')) : null,
     el('div', { class: 'help-row static' }, Fugo.icon('building'),
