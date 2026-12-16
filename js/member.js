@@ -38,7 +38,7 @@
       Fugo.idleLogout(60);
       if (isComplete(profile)) await openMemberArea();
       else {
-        $('#profile-sub').textContent = '第一次登入，請先填寫姓名與手機（必填），填完才能申請月租。';
+        $('#profile-sub').textContent = '第一次登入，請先填寫中文姓名與手機（必填），填完才能申請月租。';
         $('#pf-name').focus();
       }
     } catch (err) {
@@ -61,7 +61,8 @@
     e.preventDefault();
     const full_name = $('#pf-name').value.trim();
     const phone = Fugo.normalizePhone($('#pf-phone').value);
-    if (!full_name) return Fugo.showMsg(msg, 'err', '請填寫姓名');
+    if (!full_name) return Fugo.showMsg(msg, 'err', '請填寫中文姓名');
+    if (!/^[\u4e00-\u9fff\u3400-\u4dbf·‧]{2,20}$/.test(full_name)) return Fugo.showMsg(msg, 'err', '請填寫中文姓名（例：王小明），不要用英文或暱稱');
     if (!Fugo.isTwMobile(phone)) return Fugo.showMsg(msg, 'err', '請填寫正確的手機號碼（例：0912345678）');
     const btn = e.target.querySelector('button');
     btn.disabled = true;
