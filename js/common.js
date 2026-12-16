@@ -99,6 +99,8 @@
     if (/Token has expired|invalid.*otp|Invalid OTP/i.test(m)) return '驗證碼錯誤或已過期';
     if (/row-level security|permission denied/i.test(m)) return '沒有權限執行這個動作';
     if (/fugo_profiles_phone_check|phone_check/i.test(m)) return '手機號碼格式錯誤（例：0912345678）';
+    if (/plate_duplicate_application/i.test(m)) return '這個車牌在這座停車場已經有申請在處理中，不能重複申請';
+    if (/plate_duplicate_rental/i.test(m)) return '這個車牌在這座停車場已經有月租，不能重複申請';
     if (/plate_check/i.test(m)) return '車牌格式錯誤（例：ABC-1234）';
     if (/captcha/i.test(m)) return '「我不是機器人」驗證失敗，請重新勾選後再試一次';
     if (/Failed to fetch|NetworkError/i.test(m)) return '網路連線失敗，請稍後再試';

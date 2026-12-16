@@ -88,3 +88,34 @@ drop policy if exists "rentals_select_admin" on public.fugo_rentals;
 create policy "rentals_select_admin" on public.fugo_rentals
   for select to authenticated
   using ((select public.fugo_is_admin()));
+
+-- 同一個車牌在同一座停車場不能重複申請月租：
+-- 已經有「待處理／已聯絡」的申請，或已經有生效中的月租，就擋下新的申請。
+create or replace function public.fugo_apps_no_duplicate_plate()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(pg_catalog.hashtext(new.plate || ':' || new.lot_id::text));
+  if exists (
+    select 1 from public.fugo_applications a
+    where a.plate = new.plate and a.lot_id = new.lot_id and a.status in ('pending', 'contacted')
+  ) then
+    raise exception 'plate_duplicate_application';
+  end if;
+  if exists (
+    select 1 from public.fugo_rentals r
+    where r.plate = new.plate and r.lot_id = new.lot_id and r.status = 'active'
+  ) then
+    raise exception 'plate_duplicate_rental';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fugo_apps_no_duplicate_plate() from public, anon, authenticated;
+
+drop trigger if exists fugo_apps_no_duplicate_plate on public.fugo_applications;
+create trigger fugo_apps_no_duplicate_plate before insert on public.fugo_applications
+  for each row execute function public.fugo_apps_no_duplicate_plate();
