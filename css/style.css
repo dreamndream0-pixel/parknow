@@ -260,3 +260,10 @@ dialog{margin:auto}
 dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px;font-size:14.5px}
 dl.kv dt{color:var(--muted);white-space:nowrap}
 dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
+
+/* 月租申請送出前的確認視窗 */
+.cf-lead{margin:0 0 12px;font-size:14px;color:#5b6b85}
+.cf-agree{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;border:1px solid #dbe3ef;border-radius:12px;font-size:14.5px;line-height:1.6;cursor:pointer}
+.cf-agree input{flex:none;width:18px;height:18px;margin-top:3px}
+#dlg-confirm .kv dd{font-weight:700;word-break:break-word}
+#dlg-confirm .btn[disabled]{opacity:.5;cursor:not-allowed}

@@ -90,22 +90,53 @@
       ...lots.map((l) => el('option', { value: l.id, text: l.name })));
   }
 
-  $('#form-apply').addEventListener('submit', async (e) => {
+  // 送出前先跳出確認視窗，讓會員再核對一次資料，勾選確認後才真的送出
+  const dlgConfirm = $('#dlg-confirm');
+  const cfMsg = $('#cf-msg');
+  let pending = null;
+
+  $('#form-apply').addEventListener('submit', (e) => {
     e.preventDefault();
     const lot_id = Number($('#ap-lot').value);
     const plate = Fugo.normalizePlate($('#ap-plate').value);
     const start_date = $('#ap-start').value || null;
     const note = $('#ap-note').value.trim() || null;
+    const car_type = $('#ap-type').value;
     if (!lot_id) return Fugo.showMsg(msg, 'err', '請選擇停車場');
     if (!Fugo.isPlate(plate)) return Fugo.showMsg(msg, 'err', '車牌格式錯誤（例：ABC-1234）');
     if (start_date && start_date < Fugo.today()) return Fugo.showMsg(msg, 'err', '起租日不能早於今天');
-    const btn = e.target.querySelector('button');
-    btn.disabled = true;
-    const { error } = await Fugo.client.from('fugo_applications').insert({ lot_id, plate, car_type: $('#ap-type').value, start_date, note });
-    btn.disabled = false;
-    if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
     Fugo.hideMsg(msg);
-    e.target.reset();
+    pending = { lot_id, plate, car_type, start_date, note };
+    const lot = lots.find((l) => Number(l.id) === lot_id);
+    const row = (k, v) => [el('dt', { text: k }), el('dd', { text: v })];
+    $('#cf-info').replaceChildren(
+      ...row('停車場', lot ? lot.name : ''),
+      ...row('車種', car_type),
+      ...row('車牌', plate),
+      ...row('希望起租日', start_date ? Fugo.fmtDate(start_date) : '未填寫'),
+      ...row('備註', note || '無'));
+    $('#cf-agree').checked = false;
+    $('#cf-submit').disabled = true;
+    Fugo.hideMsg(cfMsg);
+    dlgConfirm.showModal();
+  });
+
+  $('#cf-agree').addEventListener('change', (e) => { $('#cf-submit').disabled = !e.target.checked; });
+  $('#cf-back').addEventListener('click', () => dlgConfirm.close());
+
+  $('#form-confirm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!pending || !$('#cf-agree').checked) return;
+    const btn = $('#cf-submit');
+    btn.disabled = true;
+    const { error } = await Fugo.client.from('fugo_applications').insert(pending);
+    if (error) {
+      btn.disabled = false;
+      return Fugo.showMsg(cfMsg, 'err', Fugo.errText(error));
+    }
+    pending = null;
+    dlgConfirm.close();
+    $('#form-apply').reset();
     Fugo.toast('申請已送出，客服會盡快與您聯絡');
     loadApps();
   });
