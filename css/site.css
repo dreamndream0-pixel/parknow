@@ -20,6 +20,10 @@
 .skip-link:focus{transform:none}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.lock{overflow:hidden}
+/* 內容不滿一頁時，頁尾貼齊畫面底部（手機則貼在底部選單上方） */
+body.pub{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.pub > main{flex:1 0 auto}
+body.pub > .ph,body.pub > .pf{flex:none}
 
 /* ── 頂端列 ── */
 .ph{position:sticky;top:0;z-index:60;background:rgba(10,90,156,.97);backdrop-filter:blur(10px);transition:box-shadow .2s}
