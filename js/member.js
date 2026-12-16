@@ -72,7 +72,7 @@
     if (btn) btn.classList.add('hidden');
     const chk = $('#pf-foreign');
     if (chk && chk.closest('.inline-check')) chk.closest('.inline-check').classList.add('hidden');
-    $('#profile-sub').textContent = '會員資料已確認並鎖定，無法自行修改。如需更正請聯絡客服 0800-899-969。';
+    $('#profile-sub').textContent = '會員資料已確認並鎖定，無法自行修改。如需更正請聯絡客服。';
   }
 
   function fillProfile(p) {
