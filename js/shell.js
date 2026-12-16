@@ -86,9 +86,7 @@
       link('megaphone', '最新消息', 'news.html'),
       link('info', '關於富格', 'about.html'),
       link('pin', '合作洽詢', 'cooperation.html'),
-      link('phone', '聯絡我們', 'contact.html')),
-    el('a', { class: 'dr-call', href: 'tel:0800899969' },
-      Fugo.icon('phone'), el('span', null, el('small', { text: '聯絡客服' }), el('strong', { text: '0800-899-969' }))));
+      link('phone', '聯絡我們', 'contact.html')));
   const scrim = el('div', { class: 'scrim', hidden: true });
   document.body.append(scrim, drawer);
 
