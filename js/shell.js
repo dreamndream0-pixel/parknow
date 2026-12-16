@@ -97,7 +97,9 @@
     scrim.hidden = false;
     drawer.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lock');
-    requestAnimationFrame(() => { drawer.classList.add('open'); scrim.classList.add('on'); });
+    // 不等動畫影格（瀏覽器省電或忙碌時會延遲，看起來像沒反應）；讀一次寬度讓滑出動畫照常播放
+    void drawer.offsetWidth;
+    drawer.classList.add('open'); scrim.classList.add('on');
     if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
     drawer.querySelector('.dr-close').focus();
   }
@@ -135,7 +137,8 @@
   function openSheet() {
     scrim.hidden = false;
     sheet.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(() => { sheet.classList.add('open'); scrim.classList.add('on'); });
+    void sheet.offsetWidth;
+    sheet.classList.add('open'); scrim.classList.add('on');
     sheet.querySelector('.help-row').focus();
   }
   function closeSheet() {

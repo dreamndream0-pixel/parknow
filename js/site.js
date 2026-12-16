@@ -134,7 +134,8 @@
     renderArea();
     pop.hidden = false;
     openBtn.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(() => pop.classList.add('open'));
+    void pop.offsetWidth;
+    pop.classList.add('open');
     const first = pop.querySelector('.achip.on') || pop.querySelector('button');
     if (first) first.focus();
   }
