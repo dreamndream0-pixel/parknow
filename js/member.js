@@ -3,6 +3,8 @@
   'use strict';
   const { $, el } = Fugo;
   const msg = $('#msg');
+  const viaLine = (u) => Boolean(u && u.app_metadata && /line/i.test(String(u.app_metadata.provider || '')));
+  const accountLabel = (u) => u.email || u.phone || (viaLine(u) ? 'LINE 帳號' : '');
 
   // 綁定事件時，元素不存在就略過（瀏覽器偶爾會拿到舊版頁面配新版程式，不能因此整頁卡在「載入中」）
   const on = (sel, ev, fn) => { const node = $(sel); if (node) node.addEventListener(ev, fn); };
@@ -32,7 +34,7 @@
     const session = await Fugo.getSession();
     if (!session) { location.replace('login.html'); return; }
     user = session.user;
-    $('#who').textContent = user.email || user.phone || '';
+    $('#who').textContent = accountLabel(user);
 
     try {
       const [profile, admin] = await Promise.all([Fugo.getProfile(user.id), Fugo.isAdmin()]);
@@ -81,7 +83,7 @@
     let phone = (p && p.phone) || '';
     if (!phone && user.phone && /^886\d{9}$/.test(user.phone)) phone = '0' + user.phone.slice(3);
     $('#pf-phone').value = phone;
-    $('#pf-email').value = (p && p.email) || user.email || (user.phone ? '手機 ' + phone : '');
+    $('#pf-email').value = (p && p.email) || user.email || (user.phone ? '手機 ' + phone : (viaLine(user) ? 'LINE 帳號' : ''));
     if (isComplete(p)) lockProfile();
   }
 

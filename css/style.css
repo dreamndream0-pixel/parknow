@@ -290,3 +290,8 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 .app-menu a:hover,.app-menu button:hover{background:#f2f6fb}
 .app-menu-who{padding:10px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-menu-who:empty{display:none}
+
+/* LINE 登入按鈕 */
+.btn-line-login{width:100%;margin-top:10px;background:#06c755;color:#fff;border:1.5px solid #06c755}
+.btn-line-login:hover{background:#05b34c}
+.btn-line-login svg{width:22px;height:22px}

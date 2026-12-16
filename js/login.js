@@ -12,10 +12,9 @@
   const redirectTo = here + (params.get('next') === 'apply' ? '?next=apply' : '');
 
   if (!cfg.PHONE_LOGIN_ENABLED) $('#tab-phone').classList.add('hidden');
-  if (!cfg.GOOGLE_LOGIN_ENABLED) {
-    $('#btn-google').classList.add('hidden');
-    $('.divider').classList.add('hidden');
-  }
+  if (!cfg.GOOGLE_LOGIN_ENABLED) $('#btn-google').classList.add('hidden');
+  if (cfg.LINE_LOGIN_ENABLED && $('#btn-line')) $('#btn-line').classList.remove('hidden');
+  if (!cfg.GOOGLE_LOGIN_ENABLED && !cfg.LINE_LOGIN_ENABLED) $('.divider').classList.add('hidden');
 
   function showForm(id) {
     ['#form-login', '#form-signup', '#form-phone'].forEach((f) => $(f).classList.toggle('hidden', f !== id));
@@ -88,7 +87,7 @@
 
   if (!Fugo.ready) {
     Fugo.requireReady(msg);
-    $$('form button, #btn-google').forEach((b) => { b.disabled = true; });
+    $$('form button, #btn-google, #btn-line').forEach((b) => { b.disabled = true; });
     return;
   }
 
@@ -117,6 +116,14 @@
     const { error } = await Fugo.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) Fugo.showMsg(msg, 'err', Fugo.errText(error));
   });
+
+  // LINE（Supabase 自訂登入 custom:line）
+  if ($('#btn-line')) {
+    $('#btn-line').addEventListener('click', async () => {
+      const { error } = await Fugo.client.auth.signInWithOAuth({ provider: 'custom:line', options: { redirectTo } });
+      if (error) Fugo.showMsg(msg, 'err', Fugo.errText(error));
+    });
+  }
 
   // Email 登入
   $('#form-login').addEventListener('submit', async (e) => {
