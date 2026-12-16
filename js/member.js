@@ -65,6 +65,16 @@
   }
   on('#pf-foreign', 'change', (e) => setForeign(e.target.checked));
 
+  // 姓名與手機都存過之後就鎖定：欄位不能改、儲存按鈕收起來（資料庫也會擋）
+  function lockProfile() {
+    ['#pf-name', '#pf-phone', '#pf-foreign'].forEach((sel) => { const n = $(sel); if (n) n.disabled = true; });
+    const btn = $('#form-profile button[type="submit"]');
+    if (btn) btn.classList.add('hidden');
+    const chk = $('#pf-foreign');
+    if (chk && chk.closest('.inline-check')) chk.closest('.inline-check').classList.add('hidden');
+    $('#profile-sub').textContent = '會員資料已確認並鎖定，無法自行修改。如需更正請聯絡客服 0800-899-969。';
+  }
+
   function fillProfile(p) {
     $('#pf-name').value = (p && p.full_name) || (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
     setForeign(false);   // 每次都要本人勾選，避免暱稱或自動帶入的英文名被當成外籍人士
@@ -72,6 +82,7 @@
     if (!phone && user.phone && /^886\d{9}$/.test(user.phone)) phone = '0' + user.phone.slice(3);
     $('#pf-phone').value = phone;
     $('#pf-email').value = (p && p.email) || user.email || (user.phone ? '手機 ' + phone : '');
+    if (isComplete(p)) lockProfile();
   }
 
   on('#form-profile', 'submit', async (e) => {
@@ -86,15 +97,42 @@
       return Fugo.showMsg(msg, 'err', '請填寫中文姓名（例：王小明）。外籍人士請勾選「外籍人士」後填英文姓名');
     }
     if (!Fugo.isTwMobile(phone)) return Fugo.showMsg(msg, 'err', '請填寫正確的手機號碼（例：0912345678）');
-    const btn = e.target.querySelector('button');
-    btn.disabled = true;
-    const { data, error } = await Fugo.client.from('fugo_profiles').update({ full_name, phone }).eq('id', user.id).select('id');
-    btn.disabled = false;
-    if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
-    if (!data || !data.length) return Fugo.showMsg(msg, 'err', '找不到會員資料，請登出後重新登入');
     Fugo.hideMsg(msg);
+    const dlg = $('#dlg-profile');
+    if (!dlg) return location.reload();   // 頁面是舊版，重新載入
+    pendingProfile = { full_name, phone };
+    const row = (k, v) => [el('dt', { text: k }), el('dd', { text: v })];
+    $('#pc-info').replaceChildren(
+      ...row(foreign ? '英文姓名' : '中文姓名', full_name),
+      ...row('手機', phone),
+      ...row('登入帳號', $('#pf-email').value || ''));
+    $('#pc-agree').checked = false;
+    $('#pc-submit').disabled = true;
+    Fugo.hideMsg($('#pc-msg'));
+    dlg.showModal();
+  });
+
+  let pendingProfile = null;
+  on('#pc-agree', 'change', (e) => { $('#pc-submit').disabled = !e.target.checked; });
+  on('#pc-back', 'click', () => $('#dlg-profile').close());
+  on('#form-profile-confirm', 'submit', async (e) => {
+    e.preventDefault();
+    if (!pendingProfile || !$('#pc-agree').checked) return;
+    const btn = $('#pc-submit');
+    btn.disabled = true;
+    const { data, error } = await Fugo.client.from('fugo_profiles').update(pendingProfile).eq('id', user.id).select('id');
+    if (error) {
+      btn.disabled = false;
+      return Fugo.showMsg($('#pc-msg'), 'err', Fugo.errText(error));
+    }
+    if (!data || !data.length) {
+      btn.disabled = false;
+      return Fugo.showMsg($('#pc-msg'), 'err', '找不到會員資料，請登出後重新登入');
+    }
+    pendingProfile = null;
+    $('#dlg-profile').close();
     Fugo.toast('會員資料已儲存');
-    $('#profile-sub').textContent = '資料已儲存，可隨時修改。';
+    lockProfile();
     if ($('#member-area').classList.contains('hidden')) await openMemberArea();
   });
 

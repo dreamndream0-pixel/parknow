@@ -98,6 +98,7 @@
     if (/provider is not enabled|Unsupported provider/i.test(m)) return '這個登入方式還沒開通';
     if (/Token has expired|invalid.*otp|Invalid OTP/i.test(m)) return '驗證碼錯誤或已過期';
     if (/row-level security|permission denied/i.test(m)) return '沒有權限執行這個動作';
+    if (/profile_locked/i.test(m)) return '會員資料已鎖定，無法自行修改。如需更正請聯絡客服 0800-899-969';
     if (/phone_duplicate/i.test(m)) return '這個手機號碼已經被其他會員使用，請改用別的號碼，或用原本的帳號登入';
     if (/fugo_profiles_phone_check|phone_check/i.test(m)) return '手機號碼格式錯誤（例：0912345678）';
     if (/plate_duplicate_application/i.test(m)) return '這個車牌在這座停車場已經有申請在處理中，不能重複申請';

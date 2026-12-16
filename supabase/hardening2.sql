@@ -143,3 +143,25 @@ revoke all on function public.fugo_profiles_no_duplicate_phone() from public, an
 drop trigger if exists fugo_profiles_no_duplicate_phone on public.fugo_profiles;
 create trigger fugo_profiles_no_duplicate_phone before insert or update on public.fugo_profiles
   for each row execute function public.fugo_profiles_no_duplicate_phone();
+
+-- 會員資料鎖定：姓名與手機都填過之後，會員不能自己再改（管理員與資料庫後台不受限）。
+create or replace function public.fugo_profiles_lock()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.full_name is not null and old.phone is not null
+     and (new.full_name is distinct from old.full_name or new.phone is distinct from old.phone)
+     and auth.uid() is not null and not public.fugo_is_admin() then
+    raise exception 'profile_locked';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fugo_profiles_lock() from public, anon, authenticated;
+
+drop trigger if exists fugo_profiles_lock on public.fugo_profiles;
+create trigger fugo_profiles_lock before update on public.fugo_profiles
+  for each row execute function public.fugo_profiles_lock();

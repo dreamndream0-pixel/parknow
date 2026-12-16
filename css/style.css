@@ -265,11 +265,14 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 .cf-lead{margin:0 0 12px;font-size:14px;color:#5b6b85}
 .cf-agree{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;border:1px solid #dbe3ef;border-radius:12px;font-size:14.5px;line-height:1.6;cursor:pointer}
 .cf-agree input{flex:none;width:18px;height:18px;margin-top:3px}
-#dlg-confirm .kv dd{font-weight:700;word-break:break-word}
-#dlg-confirm .btn[disabled]{opacity:.5;cursor:not-allowed}
+#dlg-confirm .kv dd,#dlg-profile .kv dd{font-weight:700;word-break:break-word}
+#dlg-confirm .btn[disabled],#dlg-profile .btn[disabled]{opacity:.5;cursor:not-allowed}
 
 /* 欄位標題右側的小勾選（例：外籍人士） */
 .field .label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .field .label-row label{margin-bottom:0}
 .field .inline-check{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--muted);cursor:pointer}
 .field .inline-check input{width:16px;height:16px;padding:0;margin:0;flex:none}
+
+/* 會員資料鎖定後的欄位 */
+#form-profile input:disabled{background:#f1f4f9;color:#5b6b85;cursor:not-allowed}

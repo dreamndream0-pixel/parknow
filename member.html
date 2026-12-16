@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217e">
+<link rel="stylesheet" href="css/style.css?v=20261217f">
 </head>
 <body>
 <header class="topbar">
@@ -40,7 +40,7 @@
       <!-- 會員資料（第一次登入必填） -->
       <section class="panel" id="profile">
         <h2>會員資料</h2>
-        <p class="sub" id="profile-sub">請填寫中文姓名與手機，方便我們聯絡您。</p>
+        <p class="sub" id="profile-sub">請填寫中文姓名與手機，方便我們聯絡您。資料確認後會鎖定，無法自行修改。</p>
         <form id="form-profile" novalidate>
           <div class="grid2">
             <div class="field"><div class="label-row"><label for="pf-name"><span id="pf-name-label">中文姓名</span> <span class="req">*</span></label><label class="inline-check"><input type="checkbox" id="pf-foreign"><span>外籍人士</span></label></div><input id="pf-name" maxlength="50" autocomplete="name" placeholder="例：王小明" required></div>
@@ -86,6 +86,22 @@
   </div>
 </main>
 
+<dialog id="dlg-profile">
+  <form id="form-profile-confirm" novalidate>
+    <div class="dlg-head">請確認會員資料</div>
+    <div class="dlg-body">
+      <div id="pc-msg" class="msg hidden"></div>
+      <p class="cf-lead">會員資料確認後會<strong>鎖定，無法自行修改</strong>，請仔細核對。資料有誤請按「返回修改」。</p>
+      <dl class="kv" id="pc-info"></dl>
+      <label class="cf-agree"><input type="checkbox" id="pc-agree"><span>我已確認以上為本人的真實姓名與手機，並了解送出後無法自行修改</span></label>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-line" type="button" id="pc-back">返回修改</button>
+      <button class="btn btn-orange" type="submit" id="pc-submit" disabled>確認送出</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dlg-confirm">
   <form id="form-confirm" novalidate>
     <div class="dlg-head">請確認申請資料</div>
@@ -102,9 +118,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261217e"></script>
+<script src="js/config.js?v=20261217f"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261217e"></script>
-<script src="js/member.js?v=20261217e"></script>
+<script src="js/common.js?v=20261217f"></script>
+<script src="js/member.js?v=20261217f"></script>
 </body>
 </html>
