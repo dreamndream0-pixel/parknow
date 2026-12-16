@@ -22,7 +22,8 @@
     $$('.admin-tabs button').forEach((x) => x.classList.toggle('on', x === b));
     if (b.dataset.tab === 'audit') loadAudit();
     if (b.dataset.tab === 'news') loadNews();
-    ['rentals', 'apps', 'members', 'lots', 'news', 'audit'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    if (b.dataset.tab === 'inquiries') loadInquiries();
+    ['rentals', 'apps', 'members', 'inquiries', 'lots', 'news', 'audit'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
   }));
 
   async function init() {
@@ -475,8 +476,61 @@
     loadNews();
   });
 
+  // ── 合作洽詢 ──
+  const IQ_KIND = { land: '土地出租', manage: '停車場委託經營', facility: '商場・大樓附設停車場', other: '其他合作' };
+  const IQ_STATUS = { new: ['新洽詢', 'b-warn'], contacted: ['已聯絡', 'b-blue'], done: ['已成立', 'b-ok'], closed: ['已結案', 'b-mute'] };
+  let inquiries = [];
+  let editingInquiry = null;
+  async function loadInquiries() {
+    const { data, error } = await db().from('fugo_inquiries').select('*').order('created_at', { ascending: false }).limit(500);
+    if (error) return Fugo.toast(Fugo.errText(error));
+    inquiries = data;
+    const body = $('#iq-body');
+    if (!inquiries.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 7, class: 'empty', text: '還沒有合作洽詢' })));
+    body.replaceChildren(...inquiries.map((q) => {
+      const st = IQ_STATUS[q.status] || [q.status, 'b-mute'];
+      return el('tr', null,
+        el('td', { text: Fugo.fmtDateTime(q.created_at) }),
+        el('td', { text: IQ_KIND[q.kind] || q.kind }),
+        el('td', { text: q.name }),
+        el('td', null, el('a', { href: 'tel:' + q.phone, text: q.phone })),
+        el('td', { text: q.location }),
+        el('td', null, el('span', { class: 'badge ' + st[1], text: st[0] })),
+        el('td', null, el('button', { class: 'btn btn-line btn-sm', type: 'button', text: '處理', onclick: () => openInquiry(q) })));
+    }));
+  }
+  function openInquiry(q) {
+    editingInquiry = q;
+    const row = (k, v) => [el('dt', { text: k }), el('dd', { text: v || '—' })];
+    $('#qf-info').replaceChildren(
+      ...row('時間', Fugo.fmtDateTime(q.created_at)), ...row('合作方式', IQ_KIND[q.kind] || q.kind),
+      ...row('聯絡人', q.name), ...row('電話', q.phone), ...row('Email', q.email),
+      ...row('場地位置', q.location), ...row('面積／車位', q.area), ...row('說明', q.message));
+    $('#qf-status').value = q.status;
+    $('#qf-note').value = q.admin_note || '';
+    Fugo.hideMsg($('#qf-msg'));
+    $('#dlg-inquiry').showModal();
+  }
+  $('#qf-cancel').addEventListener('click', () => $('#dlg-inquiry').close());
+  $('#qf-del').addEventListener('click', async () => {
+    if (!editingInquiry || !confirm('確定要刪除「' + editingInquiry.name + '」的洽詢？刪除後無法復原。')) return;
+    const { error } = await db().from('fugo_inquiries').delete().eq('id', editingInquiry.id);
+    if (error) return Fugo.showMsg($('#qf-msg'), 'err', Fugo.errText(error));
+    $('#dlg-inquiry').close();
+    Fugo.toast('洽詢已刪除');
+    loadInquiries();
+  });
+  $('#form-inquiry-admin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await db().from('fugo_inquiries').update({ status: $('#qf-status').value, admin_note: $('#qf-note').value.trim() }).eq('id', editingInquiry.id);
+    if (error) return Fugo.showMsg($('#qf-msg'), 'err', Fugo.errText(error));
+    $('#dlg-inquiry').close();
+    Fugo.toast('已儲存');
+    loadInquiries();
+  });
+
   // ── 操作紀錄 ──
-  const TABLE_NAMES = { fugo_rentals: '月租資料', fugo_applications: '月租申請', fugo_lots: '停車場', fugo_news: '最新消息', fugo_profiles: '會員資料', fugo_admins: '管理員名單' };
+  const TABLE_NAMES = { fugo_rentals: '月租資料', fugo_applications: '月租申請', fugo_lots: '停車場', fugo_news: '最新消息', fugo_profiles: '會員資料', fugo_admins: '管理員名單', fugo_inquiries: '合作洽詢' };
   const ACTIONS = { INSERT: ['新增', 'b-ok'], UPDATE: ['修改', 'b-blue'], DELETE: ['刪除', 'b-bad'] };
   const SKIP = ['updated_at', 'created_at'];
   function auditSummary(a) {

@@ -10,6 +10,7 @@
 - [首頁與停車場地圖](https://fugoparking.com/): 找停車場、導航、月租申請流程與常見問題。
 - [停車場據點](https://fugoparking.com/lots.html): 全部停車場的地址與營業時間。
 - [月租服務](https://fugoparking.com/monthly.html): 月租申請流程與常見問題。
+- [合作洽詢](https://fugoparking.com/cooperation.html): 土地出租、停車場委託經營的合作方式、流程與洽詢表單。
 - [聯絡我們](https://fugoparking.com/contact.html): 客服專線、LINE、總公司地址。
 - [關於富格](https://fugoparking.com/about.html): 公司介紹。
 - [最新消息](https://fugoparking.com/news.html): 官方公告、服務指南、月租抽籤公告。

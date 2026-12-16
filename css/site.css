@@ -588,3 +588,31 @@ body.pub > .ph,body.pub > .pf{flex:none}
   .page-cta{gap:8px;margin-top:18px}
   .page-cta .btn-lg{padding:12px 8px;font-size:14px}
 }
+
+/* ── 合作洽詢 ── */
+.coop-form{padding:22px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.coop-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.coop-agree{display:flex;align-items:flex-start;gap:8px;margin:4px 0 16px;font-size:14px;color:#33415a}
+.coop-agree input{margin-top:4px;flex:none}
+.coop-agree a{color:var(--o-d);font-weight:700}
+.coop-form .full{width:100%}
+.info-page .page-h2[id]{scroll-margin-top:90px}
+@media (max-width:640px){
+  .coop-form{padding:14px}
+  .coop-form .grid2{grid-template-columns:1fr}
+  .coop-agree{font-size:12.5px}
+}
+
+/* 主選單項目變多：不換行，中等寬度先縮小間距，再窄就改用選單按鈕 */
+.ph-nav a,.pub .brand{white-space:nowrap}
+.pub .brand{flex:none}
+@media (max-width:1180px){
+  .ph-nav{gap:2px}
+  .ph-nav a{padding:10px 10px;font-size:15px}
+  .ph-nav a::after{left:10px;right:10px}
+  .ph-nav .ph-login{margin-left:6px;padding:8px 14px}
+}
+@media (max-width:1000px){
+  .ph-nav{display:none}
+  .ph-menu{display:flex}
+}

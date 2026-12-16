@@ -83,6 +83,7 @@
       group('calendar', '月租服務', [['月租申請', 'login.html?next=apply'], ['申請進度', 'member.html'], ['申請流程', 'monthly.html'], ['月租抽籤公告', 'news.html?cat=lottery']], true),
       link('megaphone', '最新消息', 'news.html'),
       link('info', '關於富格', 'about.html'),
+      link('pin', '合作洽詢', 'cooperation.html'),
       link('phone', '聯絡我們', 'contact.html'),
       el('a', { class: 'dr-row', href: 'member.html', id: 'dr-member' }, Fugo.icon('user'), memberLabel, Fugo.icon('chev-r', 'dr-chev'))),
     el('a', { class: 'dr-call', href: 'tel:0800899969' },

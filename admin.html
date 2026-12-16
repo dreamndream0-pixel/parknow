@@ -50,6 +50,7 @@
         <button type="button" class="on" data-tab="rentals">月租資料</button>
         <button type="button" data-tab="apps">月租申請</button>
         <button type="button" data-tab="members">會員</button>
+        <button type="button" data-tab="inquiries">合作洽詢</button>
         <button type="button" data-tab="lots">停車場</button>
         <button type="button" data-tab="news">最新消息</button>
         <button type="button" data-tab="audit">操作紀錄</button>
@@ -135,6 +136,17 @@
         </div>
       </section>
 
+      <!-- 合作洽詢 -->
+      <section class="panel hidden" id="tab-inquiries">
+        <p class="sub">官網「合作洽詢」表單送來的資料。點「處理」可以改狀態和寫備註。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>時間</th><th>合作方式</th><th>聯絡人</th><th>電話</th><th>場地位置</th><th>狀態</th><th>操作</th></tr></thead>
+            <tbody id="iq-body"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- 操作紀錄 -->
       <section class="panel hidden" id="tab-audit">
         <p class="sub">最近 200 筆新增／修改／刪除紀錄。紀錄只能看，任何人（包含管理員）都不能修改或刪除。</p>
@@ -148,6 +160,24 @@
     </div>
   </div>
 </main>
+
+<!-- 合作洽詢 -->
+<dialog id="dlg-inquiry">
+  <form id="form-inquiry-admin" method="dialog" novalidate>
+    <div class="dlg-head">合作洽詢</div>
+    <div class="dlg-body">
+      <div id="qf-msg" class="msg hidden"></div>
+      <dl class="kv" id="qf-info"></dl>
+      <div class="field"><label for="qf-status">處理狀態</label><select id="qf-status"><option value="new">新洽詢</option><option value="contacted">已聯絡</option><option value="done">已成立</option><option value="closed">已結案</option></select></div>
+      <div class="field"><label for="qf-note">內部備註</label><textarea id="qf-note" maxlength="500"></textarea></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-line" type="button" id="qf-del">刪除</button>
+      <button class="btn btn-line" type="button" id="qf-cancel">取消</button>
+      <button class="btn btn-orange" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- 月租編輯 -->
 <dialog id="dlg-rental">
