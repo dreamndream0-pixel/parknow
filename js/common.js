@@ -191,5 +191,20 @@
     if (y) y.textContent = String(new Date().getFullYear());
   });
 
+  // 會員中心／管理後台／登入頁右上角的漢堡選單
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('app-menu-btn');
+    const menu = document.getElementById('app-menu');
+    if (!btn || !menu) return;
+    const set = (open) => {
+      menu.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? '關閉選單' : '開啟選單');
+    };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(menu.classList.contains('hidden')); });
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { set(false); btn.focus(); } });
+  });
+
   window.Fugo = Fugo;
 })();

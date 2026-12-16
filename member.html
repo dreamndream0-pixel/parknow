@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217k">
+<link rel="stylesheet" href="css/style.css?v=20261217l">
 </head>
 <body>
 <header class="topbar">
@@ -21,11 +21,14 @@
       <img src="assets/logo.png" alt="">
       <span class="brand-text"><span class="brand-zh">富格<em>停車</em></span><span class="brand-en">FUGO <em>PARKING</em></span></span>
     </a>
-    <div class="userbar">
-      <span id="who"></span>
-      <a class="btn btn-white btn-sm hidden" id="admin-link" href="admin.html">管理後台</a>
-      <button class="btn btn-ghost btn-sm" id="btn-logout" type="button">登出</button>
-    </div>
+    <button class="app-menu-btn" id="app-menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="app-menu"><span></span><span></span><span></span></button>
+    <nav class="app-menu hidden" id="app-menu" aria-label="選單">
+      <div class="app-menu-who" id="who"></div>
+      <a class="hidden" id="admin-link" href="admin.html">管理後台</a>
+      <a href="index.html">回首頁</a>
+      <a href="contact.html">聯絡我們</a>
+      <button id="btn-logout" type="button">登出</button>
+    </nav>
   </div>
 </header>
 
@@ -122,9 +125,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261217k"></script>
+<script src="js/config.js?v=20261217l"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261217k"></script>
-<script src="js/member.js?v=20261217k"></script>
+<script src="js/common.js?v=20261217l"></script>
+<script src="js/member.js?v=20261217l"></script>
 </body>
 </html>

@@ -279,3 +279,14 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 
 .cf-terms{margin:14px 0 0;padding:12px 14px 12px 30px;background:#fff7ec;border:1px solid #f6d9ae;border-radius:12px;font-size:13.5px;line-height:1.7;color:#5a4420}
 .cf-terms li + li{margin-top:4px}
+
+/* 會員中心／管理後台／登入頁：右上角漢堡選單 */
+.topbar .wrap{position:relative}
+.app-menu-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;border:none;background:none;border-radius:10px;cursor:pointer;flex:none}
+.app-menu-btn span{display:block;width:24px;height:2.5px;border-radius:2px;background:#fff}
+.app-menu-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.app-menu{position:absolute;top:calc(100% + 6px);right:12px;min-width:220px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,30,60,.18);padding:6px;display:flex;flex-direction:column;z-index:60}
+.app-menu a,.app-menu button{display:block;width:100%;padding:13px 14px;border:none;background:none;border-radius:10px;text-align:left;font:inherit;font-size:16px;font-weight:700;color:var(--navy);text-decoration:none;cursor:pointer}
+.app-menu a:hover,.app-menu button:hover{background:#f2f6fb}
+.app-menu-who{padding:10px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-menu-who:empty{display:none}
