@@ -51,6 +51,18 @@
     }
   }
 
+  // 資料 API 一次最多回 1000 筆，分批讀完，避免資料多了以後被悄悄截斷
+  async function fetchAll(build) {
+    const size = 1000;
+    const all = [];
+    for (let from = 0; ; from += size) {
+      const { data, error } = await build().range(from, from + size - 1);
+      if (error) throw error;
+      all.push(...data);
+      if (data.length < size) return all;
+    }
+  }
+
   const lotName = (id) => (lots.find((l) => l.id === id) || {}).name || '—';
   const memberById = (id) => members.find((m) => m.id === id);
   const daysUntil = (d) => Math.round((new Date(d + 'T00:00:00') - new Date(Fugo.today() + 'T00:00:00')) / 86400000);
@@ -66,23 +78,17 @@
     renderLots();
   }
   async function loadMembers() {
-    const { data, error } = await db().from('fugo_profiles').select('id, full_name, phone, email, created_at').order('created_at', { ascending: false });
-    if (error) throw error;
-    members = data;
+    members = await fetchAll(() => db().from('fugo_profiles').select('id, full_name, phone, email, created_at').order('created_at', { ascending: false }).order('id'));
     $('#rf-member').replaceChildren(el('option', { value: '', text: '不綁定' }),
       ...members.filter((m) => m.full_name).map((m) => el('option', { value: m.id, text: `${m.full_name}（${m.phone || m.email || ''}）` })));
     renderMembers();
   }
   async function loadRentals() {
-    const { data, error } = await db().from('fugo_rentals').select('*').order('end_date');
-    if (error) throw error;
-    rentals = data;
+    rentals = await fetchAll(() => db().from('fugo_rentals').select('*').order('end_date').order('id'));
     renderRentals();
   }
   async function loadApps() {
-    const { data, error } = await db().from('fugo_applications').select('*').order('created_at', { ascending: false });
-    if (error) throw error;
-    apps = data;
+    apps = await fetchAll(() => db().from('fugo_applications').select('*').order('created_at', { ascending: false }).order('id'));
     renderApps();
   }
 
@@ -456,7 +462,6 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.publish_date)) return Fugo.showMsg(box, 'err', '請選發布日期');
     if (!rec.title) return Fugo.showMsg(box, 'err', '請填標題');
     if (!rec.body) return Fugo.showMsg(box, 'err', '請填內容');
-    if (editingNews) rec.updated_at = new Date().toISOString();
     const q = editingNews ? db().from('fugo_news').update(rec).eq('id', editingNews.id) : db().from('fugo_news').insert(rec);
     const { error } = await q;
     if (error) return Fugo.showMsg(box, 'err', Fugo.errText(error));

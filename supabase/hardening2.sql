@@ -1,0 +1,87 @@
+-- 富格停車：安全補強第二版（2026-12-16，安全稽核後）
+-- 這個檔案可以重複執行。請在網站新版上線「之後」再到 Supabase SQL Editor 執行
+-- （新版會員中心會改用 fugo_my_rentals() 讀月租；舊版網頁在執行後會看不到自己的月租）。
+--
+-- 1. 最新消息：收回未登入者多餘的資料表權限（原本只靠 RLS 一層）
+-- 2. 月租申請：改用觸發器把關，同時送出多筆也不能超過上限；加每日上限、起租日與「有開放月租」檢查
+-- 3. 月租資料：會員改用 fugo_my_rentals() 讀自己的月租，讀不到後台的內部備註
+
+-- ───────── 1. 最新消息最小權限 ─────────
+revoke all on public.fugo_news from anon, authenticated;
+grant select on public.fugo_news to anon;
+grant select, insert, update, delete on public.fugo_news to authenticated;   -- 寫入仍受 RLS：只有管理員
+
+-- 更新時間由資料庫填（和其他表一致）
+drop trigger if exists fugo_news_touch on public.fugo_news;
+create trigger fugo_news_touch before update on public.fugo_news
+  for each row execute function public.fugo_touch_updated_at();
+
+-- ───────── 2. 月租申請限制 ─────────
+-- 先對「這位會員」上鎖再數筆數，所以同一瞬間送很多筆也只會一筆一筆檢查。
+create or replace function public.fugo_apps_before_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+  l record;
+  today date := (now() at time zone 'Asia/Taipei')::date;
+begin
+  if uid is null then
+    return new;   -- 資料庫擁有者在 SQL 後台手動新增，不受限制
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('fugo_apply:' || uid::text, 0));
+
+  select active, allow_monthly into l from public.fugo_lots where id = new.lot_id;
+  if not found or not l.active or not l.allow_monthly then
+    raise exception '這個停車場目前不開放月租申請';
+  end if;
+  if new.start_date is not null and new.start_date < today then
+    raise exception '起租日不能早於今天';
+  end if;
+  if (select count(*) from public.fugo_applications a
+      where a.user_id = uid and a.status = 'pending') >= 3 then
+    raise exception '最多只能有 3 筆待處理的申請，請等客服處理或先取消舊的申請';
+  end if;
+  if (select count(*) from public.fugo_applications a
+      where a.user_id = uid and a.created_at > now() - interval '24 hours') >= 10 then
+    raise exception '今天的申請次數已達上限，請明天再試或聯絡客服';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fugo_apps_before_insert() from public, anon, authenticated;
+
+drop trigger if exists fugo_apps_before_insert on public.fugo_applications;
+create trigger fugo_apps_before_insert before insert on public.fugo_applications
+  for each row execute function public.fugo_apps_before_insert();
+
+-- ───────── 3. 會員讀自己的月租（不含內部備註） ─────────
+create or replace function public.fugo_my_rentals()
+returns table (
+  id bigint, lot_name text, plate text, space_no text, monthly_fee integer,
+  start_date date, end_date date, paid_until date, payment_status text, status text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.id, l.name, r.plate, r.space_no, r.monthly_fee,
+         r.start_date, r.end_date, r.paid_until, r.payment_status, r.status
+  from public.fugo_rentals r
+  join public.fugo_lots l on l.id = r.lot_id
+  where r.user_id = auth.uid()
+  order by r.end_date desc;
+$$;
+revoke all on function public.fugo_my_rentals() from public, anon;
+grant execute on function public.fugo_my_rentals() to authenticated;
+
+-- 月租資料表本身只剩管理員能直接讀
+drop policy if exists "rentals_select_own_or_admin" on public.fugo_rentals;
+drop policy if exists "rentals_select_admin" on public.fugo_rentals;
+create policy "rentals_select_admin" on public.fugo_rentals
+  for select to authenticated
+  using ((select public.fugo_is_admin()));

@@ -12,10 +12,12 @@ create table if not exists public.fugo_news (
 );
 alter table public.fugo_news enable row level security;
 
+drop policy if exists "news_public_read" on public.fugo_news;
 create policy "news_public_read" on public.fugo_news
   for select to anon, authenticated
   using (published or (select public.fugo_is_admin()));
 
+drop policy if exists "news_admin_write" on public.fugo_news;
 create policy "news_admin_write" on public.fugo_news
   for all to authenticated
   using ((select public.fugo_is_admin()))
@@ -23,6 +25,7 @@ create policy "news_admin_write" on public.fugo_news
 
 create index if not exists fugo_news_date_idx on public.fugo_news (publish_date desc, id desc);
 
+drop trigger if exists fugo_audit_news on public.fugo_news;
 create trigger fugo_audit_news after insert or update or delete on public.fugo_news
   for each row execute function public.fugo_audit();
 
