@@ -93,7 +93,7 @@
     if (/Invalid login credentials/i.test(m)) return 'Email 或密碼錯誤';
     if (/Email not confirmed/i.test(m)) return '這個 Email 還沒完成驗證，請先到信箱點驗證連結';
     if (/User already registered/i.test(m)) return '這個 Email 已經註冊過，請直接登入';
-    if (/Password should be/i.test(m)) return '密碼至少要 8 個字元';
+    if (/Password should be/i.test(m)) return '密碼至少要 8 個字元，而且要同時包含英文字母和數字';
     if (/rate limit|too many/i.test(m)) return '操作太頻繁，請稍等幾分鐘再試';
     if (/provider is not enabled|Unsupported provider/i.test(m)) return '這個登入方式還沒開通';
     if (/Token has expired|invalid.*otp|Invalid OTP/i.test(m)) return '驗證碼錯誤或已過期';

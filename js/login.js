@@ -140,6 +140,7 @@
     const p2 = $('#su-pass2').value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Fugo.showMsg(msg, 'err', 'Email 格式不正確');
     if (p1.length < 8) return Fugo.showMsg(msg, 'err', '密碼至少要 8 個字元');
+    if (!/[A-Za-z]/.test(p1) || !/\d/.test(p1)) return Fugo.showMsg(msg, 'err', '密碼要同時包含英文字母和數字');
     if (p1 !== p2) return Fugo.showMsg(msg, 'err', '兩次輸入的密碼不一樣');
     if (needCaptcha()) return;
     busy(e.target, true);
@@ -210,6 +211,7 @@
     e.preventDefault();
     const p1 = $('#np-pass').value;
     if (p1.length < 8) return Fugo.showMsg(msg, 'err', '密碼至少要 8 個字元');
+    if (!/[A-Za-z]/.test(p1) || !/\d/.test(p1)) return Fugo.showMsg(msg, 'err', '密碼要同時包含英文字母和數字');
     if (p1 !== $('#np-pass2').value) return Fugo.showMsg(msg, 'err', '兩次輸入的密碼不一樣');
     busy(e.target, true);
     const { error } = await Fugo.client.auth.updateUser({ password: p1 });
