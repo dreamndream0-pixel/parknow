@@ -111,6 +111,10 @@
     if (lastFocus) lastFocus.focus();
   }
   if (menuBtn) menuBtn.addEventListener('click', openDrawer);
+  // 選單程式載入前就按過漢堡選單（js/early.js 記下來的），現在補開
+  window.__fugoDrawerReady = true;
+  if (menuBtn) menuBtn.classList.remove('is-waiting');
+  if (window.__fugoMenuWanted) { window.__fugoMenuWanted = false; openDrawer(); }
   drawer.querySelector('.dr-close').addEventListener('click', closeDrawer);
   scrim.addEventListener('click', () => { closeDrawer(); closeSheet(); });
   drawer.addEventListener('click', (e) => { if (e.target.closest('a')) closeDrawer(); });

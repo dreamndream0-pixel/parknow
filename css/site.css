@@ -632,3 +632,7 @@ body.pub > .ph,body.pub > .pf{flex:none}
 
 /* 側邊選單：會員登入／會員中心放最上面 */
 .dr-body > .dr-member{border-top:none;color:var(--o)}
+
+/* 漢堡選單：按下去有回饋；程式還在載入時顯示等待中 */
+.ph-menu:active{background:rgba(255,255,255,.18)}
+.ph-menu.is-waiting{opacity:.55}
