@@ -58,6 +58,9 @@ drop trigger if exists fugo_apps_before_insert on public.fugo_applications;
 create trigger fugo_apps_before_insert before insert on public.fugo_applications
   for each row execute function public.fugo_apps_before_insert();
 
+-- 管理員可以幫會員改申請的停車場（RLS：只有管理員能修改申請）
+grant update (lot_id) on public.fugo_applications to authenticated;
+
 -- ───────── 3. 會員讀自己的月租（不含內部備註） ─────────
 create or replace function public.fugo_my_rentals()
 returns table (

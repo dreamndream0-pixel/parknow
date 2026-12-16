@@ -183,7 +183,9 @@
   <form id="form-app" method="dialog" novalidate>
     <div class="dlg-head">處理月租申請</div>
     <div class="dlg-body">
+      <div id="af-msg" class="msg hidden" role="alert"></div>
       <p class="sub" id="ap-info"></p>
+      <div class="field"><label for="af-lot">申請的停車場</label><select id="af-lot"></select><div class="hint">會員選錯或想換場時可以在這裡改，會員中心會同步顯示。</div></div>
       <div class="field"><label for="af-status">狀態</label>
         <select id="af-status"><option value="pending">待處理</option><option value="contacted">已聯絡</option><option value="approved">已成立</option><option value="rejected">未成立</option></select>
       </div>
@@ -240,10 +242,11 @@
       <div class="field"><label>提供服務</label>
         <div class="checks">
           <label><input type="checkbox" id="lf-temp"> 臨停</label>
-          <label><input type="checkbox" id="lf-monthly"> 月租</label>
+          <label><input type="checkbox" id="lf-monthly"> 月租（開放會員線上申請）</label>
           <label><input type="checkbox" id="lf-car"> 汽車</label>
           <label><input type="checkbox" id="lf-moto"> 機車</label>
         </div>
+        <div class="hint">取消勾選「月租」，這個停車場就不會出現在會員中心的申請選單，也不能被申請。</div>
       </div>
       <div class="field"><label for="lf-feat">特色標籤</label><input id="lf-feat" maxlength="120" placeholder="共享停車、身障車位"><div class="hint">用頓號或逗號分開，會顯示在網站上。</div></div>
       <div class="grid2">

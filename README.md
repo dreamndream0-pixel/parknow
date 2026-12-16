@@ -30,7 +30,7 @@
 - 防嵌入：網站被別人用 iframe 嵌入時自動隱藏並跳回本站。後台閒置 15 分鐘、會員中心 60 分鐘自動登出。
 - 補強第二版（`supabase/hardening2.sql`，2026-12 安全稽核後）：最新消息收回未登入者多餘的資料表權限；月租申請改由觸發器把關（同時送多筆也不能超過 3 筆待處理、每人每天最多 10 筆、起租日不能是過去、只能選有開放月租的停車場）；會員改用 `fugo_my_rentals()` 讀自己的月租，讀不到後台的內部備註。**執行順序：網站新版上線後，再到 SQL Editor 執行這個檔案，接著執行 `supabase/selftest.sql`。**
 - CSP 的連線對象只允許這個 Supabase 專案的網址；如果換專案，`js/config.js` 和每個 `.html` 開頭的 CSP 都要一起改。
-- 權限自我檢測（`supabase/selftest.sql`）：在 Supabase SQL Editor 執行 `select fugo_private.selftest();`，會模擬會員、未登入、假管理員做 43 項攻擊，結果顯示在錯誤訊息裡，所有測試資料自動復原。
+- 權限自我檢測（`supabase/selftest.sql`）：在 Supabase SQL Editor 執行 `select fugo_private.selftest();`，會模擬會員、未登入、假管理員做 45 項攻擊，結果顯示在錯誤訊息裡，所有測試資料自動復原。
 - SQL 檔執行順序（全新資料庫）：`schema.sql` → `hardening.sql` → `lots_map.sql` → `news.sql` → `hardening2.sql` → `selftest.sql`。
 
 ## 開通設定（在 Supabase 後台）
