@@ -1,0 +1,6 @@
+# 富格停車 FUGO PARKING
+User-agent: *
+Allow: /
+Disallow: /supabase/
+
+Sitemap: https://fugoparking.com/sitemap.xml

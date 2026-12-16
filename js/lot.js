@@ -9,6 +9,20 @@
     if (!lot) return;
 
     document.title = lot.name + '｜富格停車';
+    // 搜尋引擎用：每個據點有自己的描述與標準網址
+    const url = 'https://fugoparking.com/lot.html?id=' + lot.id;
+    const desc = lot.name + '｜' + (lot.address || lot.city + lot.district) + '，營業時間 ' + lot.hours +
+      '，' + [lot.temp && '臨時停車', lot.monthly && '月租車位'].filter(Boolean).join('、') + '。富格停車客服 0800-899-969。';
+    const meta = (sel, attrs) => {
+      let m = document.head.querySelector(sel);
+      if (!m) { m = document.createElement(attrs.rel ? 'link' : 'meta'); document.head.append(m); }
+      Object.entries(attrs).forEach(([k, v]) => m.setAttribute(k, v));
+    };
+    meta('meta[name="description"]', { name: 'description', content: desc });
+    meta('link[rel="canonical"]', { rel: 'canonical', href: url });
+    meta('meta[property="og:url"]', { property: 'og:url', content: url });
+    meta('meta[property="og:title"]', { property: 'og:title', content: lot.name + '｜富格停車' });
+    meta('meta[property="og:description"]', { property: 'og:description', content: desc });
     $('#lot-name').textContent = lot.name;
     $('#lot-district').textContent = lot.city + lot.district;
     const q = lot.lat != null ? lot.lat + ',' + lot.lng : lot.mapQuery;
