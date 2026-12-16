@@ -283,15 +283,49 @@
     const q = $('#mb-search').value.trim().toLowerCase();
     const rows = members.filter((m) => !q || [m.full_name, m.phone, m.email].join(' ').toLowerCase().includes(q));
     const body = $('#mb-body');
-    if (!rows.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 5, class: 'empty', text: '沒有會員' })));
+    if (!rows.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 6, class: 'empty', text: '沒有會員' })));
     body.replaceChildren(...rows.map((m) => el('tr', null,
       el('td', { text: m.full_name || '—' }),
       el('td', null, m.phone ? el('a', { href: 'tel:' + m.phone, text: m.phone }) : '—'),
       el('td', { text: m.email || '—' }),
       el('td', null, el('span', { class: 'badge ' + (m.full_name && m.phone ? 'b-ok' : 'b-warn'), text: m.full_name && m.phone ? '已填完整' : '未填完' })),
-      el('td', { text: Fugo.fmtDateTime(m.created_at) }))));
+      el('td', { text: Fugo.fmtDateTime(m.created_at) }),
+      el('td', null, el('button', { class: 'btn btn-line btn-sm', type: 'button', text: '編輯', onclick: () => openMember(m) })))));
   }
   $('#mb-search').addEventListener('input', renderMembers);
+
+  // 編輯會員姓名與手機（會員自己填完後就鎖定，只有管理員能更正）
+  let editingMember = null;
+  function openMember(m) {
+    editingMember = m;
+    const row = (k, v) => [el('dt', { text: k }), el('dd', { text: v || '—' })];
+    $('#mf-info').replaceChildren(...row('Email', m.email), ...row('加入時間', Fugo.fmtDateTime(m.created_at)));
+    $('#mf-name').value = m.full_name || '';
+    $('#mf-phone').value = m.phone || '';
+    Fugo.hideMsg($('#mf-msg'));
+    $('#dlg-member').showModal();
+  }
+  $('#mf-cancel').addEventListener('click', () => $('#dlg-member').close());
+  $('#form-member').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!editingMember) return;
+    const box = $('#mf-msg');
+    const full_name = $('#mf-name').value.trim();
+    const phone = Fugo.normalizePhone($('#mf-phone').value);
+    if (!full_name) return Fugo.showMsg(box, 'err', '請填寫姓名');
+    if (!Fugo.isTwMobile(phone)) return Fugo.showMsg(box, 'err', '請填寫正確的手機號碼（例：0912345678）');
+    if (full_name === (editingMember.full_name || '') && phone === (editingMember.phone || '')) return $('#dlg-member').close();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const { data, error } = await db().from('fugo_profiles').update({ full_name, phone }).eq('id', editingMember.id).select('id');
+    btn.disabled = false;
+    if (error) return Fugo.showMsg(box, 'err', Fugo.errText(error));
+    if (!data || !data.length) return Fugo.showMsg(box, 'err', '沒有修改成功，請重新整理後再試');
+    $('#dlg-member').close();
+    Fugo.toast('會員資料已更新');
+    await loadMembers();
+    renderMembers();
+  });
 
   // ── 停車場 ──
   function renderLots() {

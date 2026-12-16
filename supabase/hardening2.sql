@@ -165,3 +165,10 @@ revoke all on function public.fugo_profiles_lock() from public, anon, authentica
 drop trigger if exists fugo_profiles_lock on public.fugo_profiles;
 create trigger fugo_profiles_lock before update on public.fugo_profiles
   for each row execute function public.fugo_profiles_lock();
+
+-- 管理員可以更正會員的姓名與手機（會員自己填完後就鎖定）。可改的欄位仍只有 full_name、phone。
+drop policy if exists "profiles_admin_update" on public.fugo_profiles;
+create policy "profiles_admin_update" on public.fugo_profiles
+  for update to authenticated
+  using ((select public.fugo_is_admin()))
+  with check ((select public.fugo_is_admin()));
