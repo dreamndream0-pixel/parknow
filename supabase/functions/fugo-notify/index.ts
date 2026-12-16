@@ -4,7 +4,7 @@
 // 訊息只寫「有新資料，請到後台查看」，不包含姓名、電話、車牌等個資。
 // 需要在 Supabase 後台 Edge Functions → Secrets 設定：
 //   LINE_CHANNEL_ACCESS_TOKEN  官方帳號的 Channel access token
-//   LINE_TO                    收訊人的 user ID（U 開頭）或群組 ID（C 開頭）
+//   LINE_TO                    收訊人的 user ID（U 開頭）或群組 ID（C 開頭），多個用逗號分隔
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const LABEL: Record<string, string> = { application: "月租申請", inquiry: "合作洽詢" };
@@ -16,9 +16,9 @@ Deno.serve(async () => {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const token = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN");
-  const to = Deno.env.get("LINE_TO");
   if (!url || !key) return json({ ok: false, reason: "server_not_ready" }, 500);
-  if (!token || !to) return json({ ok: false, reason: "line_not_configured" });
+  if (!token) return json({ ok: false, reason: "line_not_configured" });
+  const to = Deno.env.get("LINE_TO") || "";
 
   const rest = `${url}/rest/v1/fugo_notify_queue`;
   const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
@@ -38,16 +38,33 @@ Deno.serve(async () => {
   const lines = Object.entries(counts).map(([k, n]) => `・${LABEL[k] || k} ${n} 筆`);
   const text = `【富格停車】有新資料\n${lines.join("\n")}\n請到管理後台查看：\n${ADMIN_URL}`;
 
-  const res = await fetch("https://api.line.me/v2/bot/message/push", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ to, messages: [{ type: "text", text }] }),
-  });
+  // LINE_TO 可以填多個收訊人，用逗號分隔（例如 Uaaa,Ubbb）。每個收訊人各發一次，
+  // 其中一人失敗（例如沒加好友）不影響其他人。
+  // 如果已經記下通知群組（由 fugo-line-webhook 寫入），就改發到群組。
+  let targets = to.split(",").map((t) => t.trim()).filter(Boolean);
+  const cfg = await fetch(`${url}/rest/v1/fugo_notify_config?key=eq.line_group&select=value`, { headers });
+  if (cfg.ok) {
+    const c: { value: string }[] = await cfg.json();
+    if (c.length && c[0].value) targets = [c[0].value];
+  }
+  let okCount = 0;
+  let lastStatus = 0;
+  for (const target of targets) {
+    const r = await fetch("https://api.line.me/v2/bot/message/push", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ to: target, messages: [{ type: "text", text }] }),
+    });
+    if (r.ok) okCount++;
+    else lastStatus = r.status;
+  }
+  const res = { ok: okCount > 0, status: lastStatus };
+  if (!targets.length) res.status = 0;
   if (!res.ok) {
     // 發送失敗：把這些項目放回佇列，下次有新資料時一起補發
     const ids = rows.map((r) => r.id).join(",");
     await fetch(`${rest}?id=in.(${ids})`, { method: "PATCH", headers, body: JSON.stringify({ sent_at: null }) });
     return json({ ok: false, reason: "line_error", status: res.status });
   }
-  return json({ ok: true, sent: rows.length });
+  return json({ ok: true, sent: rows.length, recipients: targets.length, delivered: okCount });
 });

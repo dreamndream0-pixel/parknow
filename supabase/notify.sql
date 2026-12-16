@@ -42,3 +42,12 @@ create trigger fugo_notify_apps after insert on public.fugo_applications
 drop trigger if exists fugo_notify_inquiries on public.fugo_inquiries;
 create trigger fugo_notify_inquiries after insert on public.fugo_inquiries
   for each row execute function public.fugo_notify_new('inquiry');
+
+-- 通知設定（目前只有 line_group：通知群組代號，由 Edge Function fugo-line-webhook 寫入）
+create table if not exists public.fugo_notify_config (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.fugo_notify_config enable row level security;
+revoke all on public.fugo_notify_config from anon, authenticated;   -- 只有伺服器端能讀寫
