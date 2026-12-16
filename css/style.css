@@ -130,7 +130,7 @@ section{padding:72px 0}
 /* ─── App pages (login / member / admin) ─── */
 .app-main{min-height:calc(100vh - 66px);padding:36px 0 60px}
 .panel{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
-.panel+.panel{margin-top:22px}
+.panel+.panel,.panel+#member-area{margin-top:22px}
 .panel h2{font-size:20px;color:var(--navy);margin-bottom:4px}
 .panel .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
 .auth-box{max-width:440px;margin:0 auto}

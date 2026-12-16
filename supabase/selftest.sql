@@ -47,6 +47,8 @@ begin
   exception when others then r:=r||E'\n8 冒名替別人申請=擋下'; end;
   begin update public.fugo_applications set status='approved' where id=app_b; get diagnostics n = row_count; r:=r||E'\n9 自己核准自己的申請=' || n || '筆（應為0或擋下）';
   exception when others then r:=r||E'\n9 自己核准自己的申請=擋下'; end;
+  begin update public.fugo_applications set lot_id=lot_nom where id=app_b; get diagnostics n = row_count; r:=r||E'\n44 會員自己改申請的停車場=' || n || '筆（應為0或擋下）';
+  exception when others then r:=r||E'\n44 會員自己改申請的停車場=擋下'; end;
   begin insert into public.fugo_applications(lot_id,plate) values (lot_off,'EEE-5555'); r:=r||E'\n10 申請已關閉的停車場=被放行(危險)';
   exception when others then r:=r||E'\n10 申請已關閉的停車場=擋下'; end;
   begin insert into public.fugo_applications(lot_id,plate) values (lot_nom,'EEE-6666'); r:=r||E'\n34 申請沒開放月租的停車場=被放行(危險)';
@@ -88,6 +90,7 @@ begin
   select public.fugo_is_admin() into ok; r:=r||E'\n20 真管理員=' || ok;
   insert into public.fugo_rentals(lot_id,user_id,tenant_name,phone,plate,start_date,end_date,monthly_fee,note) values (lot,b,'乙','0911222333','BBB-2222',current_date,current_date+30,3000,'內部備註');
   update public.fugo_applications set status='contacted', admin_note='已來電' where id=app_b;
+  update public.fugo_applications set lot_id=lot_nom where id=app_b; get diagnostics n = row_count; r:=r||E'\n45 管理員幫會員改申請的停車場=' || n || '筆（應為1）';
   select count(*) into n from public.fugo_applications where user_id=b; r:=r||E'\n21 管理員看得到會員B的申請=' || n || '（應為3）';
   select count(*) into n from public.fugo_rentals where user_id=b; r:=r||E'\n38 管理員看得到會員B的月租=' || n || '（應為1）';
   select count(*) into n from public.fugo_audit_log where actor=adm; r:=r||E'\n22 管理員操作有留紀錄=' || n || '筆';

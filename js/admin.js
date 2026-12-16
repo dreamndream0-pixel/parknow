@@ -242,7 +242,10 @@
   function openApp(a) {
     editingApp = a;
     const m = memberById(a.user_id) || {};
-    $('#ap-info').textContent = `${m.full_name || ''} ${m.phone || ''}｜${lotName(a.lot_id)}｜${a.car_type} ${a.plate}`;
+    $('#ap-info').textContent = `${m.full_name || ''} ${m.phone || ''}｜${a.car_type} ${a.plate}`;
+    $('#af-lot').replaceChildren(...lots.map((l) => el('option', { value: l.id, text: l.name + (l.active ? (l.allow_monthly === false ? '（未開放月租）' : '') : '（暫停）') })));
+    $('#af-lot').value = a.lot_id;
+    Fugo.hideMsg($('#af-msg'));
     $('#af-status').value = a.status === 'cancelled' ? 'pending' : a.status;
     $('#af-note').value = a.admin_note || '';
     $('#dlg-app').showModal();
@@ -250,9 +253,11 @@
   $('#af-cancel').addEventListener('click', () => $('#dlg-app').close());
   $('#form-app').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { error } = await db().from('fugo_applications')
-      .update({ status: $('#af-status').value, admin_note: $('#af-note').value.trim() || null }).eq('id', editingApp.id);
-    if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
+    const rec = { status: $('#af-status').value, admin_note: $('#af-note').value.trim() || null };
+    const lot_id = Number($('#af-lot').value);
+    if (lot_id && lot_id !== editingApp.lot_id) rec.lot_id = lot_id;   // 有改才送
+    const { error } = await db().from('fugo_applications').update(rec).eq('id', editingApp.id);
+    if (error) return Fugo.showMsg($('#af-msg'), 'err', Fugo.errText(error));
     $('#dlg-app').close();
     Fugo.toast('申請已更新');
     await loadApps();
@@ -296,7 +301,7 @@
       el('td', { text: l.name }),
       el('td', { text: (l.city || '') + (l.district || '') || '—' }),
       el('td', { text: l.address || '—' }),
-      el('td', { text: svc(l) || '—' }),
+      el('td', null, svc(l) || '—', l.active && l.allow_monthly === false ? el('div', null, el('span', { class: 'badge b-mute', text: '不開放申請' })) : null),
       el('td', null, l.lat != null && l.lng != null
         ? el('a', { href: Fugo.mapUrl(l.lat + ',' + l.lng), target: '_blank', rel: 'noopener noreferrer', text: '查看位置' })
         : el('span', { class: 'badge b-warn', text: '未設定' })),
