@@ -12,5 +12,5 @@ alter table public.fugo_lots
   add column if not exists allow_moto boolean not null default false,
   add column if not exists features text not null default '' check (char_length(features) <= 120);
 
-update public.fugo_lots set district = '潭子區', address = '台中市潭子區（潭子區公所旁）', lat = 24.2096, lng = 120.7050, features = '共享停車' where id = 1;
+update public.fugo_lots set district = '潭子區', address = '台中市潭子區豐興路一段512號', lat = 24.2096, lng = 120.7050, features = '共享停車' where id = 1;
 update public.fugo_lots set district = '西區', lat = 24.1442, lng = 120.6633, map_query = '大墩文化中心 停車場 台中市西區英才路600號' where id = 2;

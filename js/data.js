@@ -5,7 +5,7 @@ window.FUGO_DATA = {
   lots: [
     {
       id: 1, name: '潭子區公所共享停車場', city: '台中市', district: '潭子區',
-      address: '台中市潭子區（潭子區公所旁）', map_query: '潭子區公所 停車場',
+      address: '台中市潭子區豐興路一段512號', map_query: '潭子區公所 停車場',
       lat: 24.2096, lng: 120.7050, hours: '24 小時', rate: '依現場公告',
       allow_temp: true, allow_monthly: true, allow_car: true, allow_moto: false, features: '共享停車',
     },
