@@ -1,6 +1,8 @@
 # 富格停車 FUGO PARKING 網站
 
-網址：https://dreamndream0-pixel.github.io/parknow/ （push 到 main 後 GitHub Pages 自動更新）
+網址：https://fugoparking.com/ （push 到 main 後 GitHub Pages 自動更新；`www.fugoparking.com` 和舊的 `dreamndream0-pixel.github.io/parknow/` 會自動轉過來）
+
+網域在 Cloudflare：4 筆 A 紀錄指向 GitHub Pages（185.199.108～111.153）＋ `www` 的 CNAME 指向 `dreamndream0-pixel.github.io`，全部「僅 DNS」（不開 Proxy，否則 GitHub 簽不出 HTTPS 憑證）。專案根目錄的 `CNAME` 檔是 GitHub Pages 綁定網域用的，不要刪。換網域時要一起改：Supabase 的 Site URL／Redirect URLs、Cloudflare Turnstile 的允許網域、Google 地圖金鑰的網站限制。
 
 ## 頁面
 | 檔案 | 用途 |
@@ -35,9 +37,9 @@
 
 ## 開通設定（在 Supabase 後台）
 1. **網址設定**：Authentication → URL Configuration
-   - Site URL：`https://dreamndream0-pixel.github.io/parknow/`
-   - Redirect URLs：加入 `https://dreamndream0-pixel.github.io/parknow/**`
+   - Site URL：`https://fugoparking.com/`
+   - Redirect URLs：加入 `https://fugoparking.com/**`
 2. **Google 登入**：在 Google Cloud Console 建立 OAuth 用戶端（網頁應用程式），已授權的重新導向 URI 填 `https://kapktvwocibjvmqotbzh.supabase.co/auth/v1/callback`；把 Client ID／Secret 填到 Supabase → Authentication → Providers → Google。完成後把 `js/config.js` 的 `GOOGLE_LOGIN_ENABLED` 改成 `true`。
 3. **手機簡訊登入**：Supabase → Authentication → Providers → Phone，選簡訊服務（如 Twilio）填入帳號（簡訊會產生費用）。完成後把 `PHONE_LOGIN_ENABLED` 改成 `true`。
-4. **Google 地圖**：Google Cloud Console → 啟用「Maps JavaScript API」→ 憑證 → 建立 API 金鑰 → 應用程式限制選「網站」，加入 `https://dreamndream0-pixel.github.io/parknow/*`；API 限制勾 Maps JavaScript API 和 Geocoding API（後台用地址找位置）。把金鑰填進 `js/config.js` 的 `GOOGLE_MAPS_KEY`（瀏覽器金鑰本來就公開，安全靠網站限制）。需綁定帳單，每月有免費額度。
+4. **Google 地圖**：Google Cloud Console → 啟用「Maps JavaScript API」→ 憑證 → 建立 API 金鑰 → 應用程式限制選「網站」，加入 `https://fugoparking.com/*`；API 限制勾 Maps JavaScript API 和 Geocoding API（後台用地址找位置）。把金鑰填進 `js/config.js` 的 `GOOGLE_MAPS_KEY`（瀏覽器金鑰本來就公開，安全靠網站限制）。需綁定帳單，每月有免費額度。
 5. **Email 驗證信**：Supabase 內建寄信每小時只能寄少量，會員多時建議在 Authentication → SMTP Settings 接自己的寄信服務。
