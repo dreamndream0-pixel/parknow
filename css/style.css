@@ -276,3 +276,6 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 
 /* 會員資料鎖定後的欄位 */
 #form-profile input:disabled{background:#f1f4f9;color:#5b6b85;cursor:not-allowed}
+
+.cf-terms{margin:14px 0 0;padding:12px 14px 12px 30px;background:#fff7ec;border:1px solid #f6d9ae;border-radius:12px;font-size:13.5px;line-height:1.7;color:#5a4420}
+.cf-terms li + li{margin-top:4px}

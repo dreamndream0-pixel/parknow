@@ -43,7 +43,7 @@
       Fugo.idleLogout(60);
       if (isComplete(profile)) await openMemberArea();
       else {
-        $('#profile-sub').textContent = '第一次登入，請先填寫中文姓名與手機（必填），填完才能申請月租。';
+        $('#profile-sub').textContent = '第一次登入，請先填寫真實的中文姓名與手機（必填），填完才能申請月租。資料送出後會鎖定，無法自行修改。';
         $('#pf-name').focus();
       }
     } catch (err) {
