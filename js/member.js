@@ -4,6 +4,11 @@
   const { $, el } = Fugo;
   const msg = $('#msg');
 
+  // 綁定事件時，元素不存在就略過（瀏覽器偶爾會拿到舊版頁面配新版程式，不能因此整頁卡在「載入中」）
+  const on = (sel, ev, fn) => { const node = $(sel); if (node) node.addEventListener(ev, fn); };
+  // 從上一頁／下一頁回來時，瀏覽器可能直接顯示舊畫面，重新載入以確認登入狀態
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
   const APP_STATUS = {
     pending: ['待處理', 'b-warn'],
     contacted: ['已聯絡', 'b-blue'],
@@ -16,7 +21,7 @@
   let user = null;
   let lots = [];
 
-  $('#btn-logout').addEventListener('click', () => Fugo.signOut());
+  on('#btn-logout', 'click', () => Fugo.signOut());
 
   async function init() {
     if (!Fugo.ready) {
@@ -52,12 +57,13 @@
   // 姓名規則：一般填中文姓名；勾選「外籍人士」可以填英文姓名
   const CN_NAME = /^[\u4e00-\u9fff\u3400-\u4dbf·‧]{2,20}$/;
   const EN_NAME = /^[A-Za-z][A-Za-z .,'\-]{1,49}$/;
-  function setForeign(on) {
-    $('#pf-foreign').checked = on;
-    $('#pf-name-label').textContent = on ? '英文姓名' : '中文姓名';
-    $('#pf-name').placeholder = on ? '例：John Smith（與證件相同）' : '例：王小明';
+  function setForeign(yes) {
+    if (!$('#pf-foreign')) return;
+    $('#pf-foreign').checked = yes;
+    $('#pf-name-label').textContent = yes ? '英文姓名' : '中文姓名';
+    $('#pf-name').placeholder = yes ? '例：John Smith（與證件相同）' : '例：王小明';
   }
-  $('#pf-foreign').addEventListener('change', (e) => setForeign(e.target.checked));
+  on('#pf-foreign', 'change', (e) => setForeign(e.target.checked));
 
   function fillProfile(p) {
     $('#pf-name').value = (p && p.full_name) || (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
@@ -68,11 +74,11 @@
     $('#pf-email').value = (p && p.email) || user.email || (user.phone ? '手機 ' + phone : '');
   }
 
-  $('#form-profile').addEventListener('submit', async (e) => {
+  on('#form-profile', 'submit', async (e) => {
     e.preventDefault();
     const full_name = $('#pf-name').value.trim();
     const phone = Fugo.normalizePhone($('#pf-phone').value);
-    const foreign = $('#pf-foreign').checked;
+    const foreign = Boolean($('#pf-foreign') && $('#pf-foreign').checked);
     if (!full_name) return Fugo.showMsg(msg, 'err', foreign ? '請填寫英文姓名' : '請填寫中文姓名');
     if (foreign) {
       if (!EN_NAME.test(full_name)) return Fugo.showMsg(msg, 'err', '請填寫英文姓名（例：John Smith），只能用英文字母');
@@ -112,7 +118,7 @@
   const cfMsg = $('#cf-msg');
   let pending = null;
 
-  $('#form-apply').addEventListener('submit', (e) => {
+  on('#form-apply', 'submit', (e) => {
     e.preventDefault();
     const lot_id = Number($('#ap-lot').value);
     const plate = Fugo.normalizePlate($('#ap-plate').value);
@@ -123,6 +129,7 @@
     if (!Fugo.isPlate(plate)) return Fugo.showMsg(msg, 'err', '車牌格式錯誤（例：ABC-1234）');
     if (start_date && start_date < Fugo.today()) return Fugo.showMsg(msg, 'err', '起租日不能早於今天');
     Fugo.hideMsg(msg);
+    if (!dlgConfirm) return location.reload();   // 頁面是舊版，重新載入
     pending = { lot_id, plate, car_type, start_date, note };
     const lot = lots.find((l) => Number(l.id) === lot_id);
     const row = (k, v) => [el('dt', { text: k }), el('dd', { text: v })];
@@ -138,10 +145,10 @@
     dlgConfirm.showModal();
   });
 
-  $('#cf-agree').addEventListener('change', (e) => { $('#cf-submit').disabled = !e.target.checked; });
-  $('#cf-back').addEventListener('click', () => dlgConfirm.close());
+  on('#cf-agree', 'change', (e) => { $('#cf-submit').disabled = !e.target.checked; });
+  on('#cf-back', 'click', () => dlgConfirm.close());
 
-  $('#form-confirm').addEventListener('submit', async (e) => {
+  on('#form-confirm', 'submit', async (e) => {
     e.preventDefault();
     if (!pending || !$('#cf-agree').checked) return;
     const btn = $('#cf-submit');

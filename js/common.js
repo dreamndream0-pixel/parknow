@@ -132,8 +132,11 @@
   };
 
   Fugo.signOut = async function () {
-    if (Fugo.ready) await Fugo.client.auth.signOut();
-    location.href = 'index.html';
+    // 登出最多等 4 秒；就算網路有問題也一定會離開頁面
+    try {
+      if (Fugo.ready) await Promise.race([Fugo.client.auth.signOut(), new Promise((r) => setTimeout(r, 4000))]);
+    } catch (e) { /* 忽略，照樣離開 */ }
+    location.href = 'login.html';
   };
 
   // 防止網站被別人用 iframe 嵌進假網站騙登入（GitHub Pages 無法設定 X-Frame-Options，改用程式擋）

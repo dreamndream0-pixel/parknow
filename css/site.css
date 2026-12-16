@@ -629,3 +629,6 @@ body.pub > .ph,body.pub > .pf{flex:none}
   .flow-5{grid-template-columns:repeat(2,1fr)}
   .flow-5 li:last-child{grid-column:1 / -1}
 }
+
+/* 側邊選單：會員登入／會員中心放最上面 */
+.dr-body > .dr-member{border-top:none;color:var(--o)}

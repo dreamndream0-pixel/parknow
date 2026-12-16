@@ -68,7 +68,9 @@
     return el('a', { class: 'dr-row', href }, Fugo.icon(icon), el('span', { text: label }), Fugo.icon('chev-r', 'dr-chev'));
   }
 
-  const memberLabel = el('span', { text: '會員中心' });
+  // 未登入顯示「會員登入」，登入後由下方程式改成「會員中心」
+  const memberLabel = el('span', { text: '會員登入' });
+  const memberRow = el('a', { class: 'dr-row dr-member', href: 'login.html', id: 'dr-member' }, Fugo.icon('user'), memberLabel, Fugo.icon('chev-r', 'dr-chev'));
   const drawer = el('aside', { class: 'drawer', id: 'drawer', 'aria-label': '服務選單', 'aria-hidden': 'true' },
     el('div', { class: 'dr-head' },
       el('a', { class: 'brand', href: 'index.html' },
@@ -78,14 +80,13 @@
           el('span', { class: 'brand-en', text: 'FUGO PARKING' }))),
       el('button', { type: 'button', class: 'dr-close', 'aria-label': '關閉選單' }, Fugo.icon('close'))),
     el('div', { class: 'dr-body' },
-      el('h2', { class: 'bar-title', text: '服務選單' }),
+      memberRow,
       group('park', '停車據點', [['地圖找車位', 'index.html#find'], ['據點列表', 'lots.html']], true),
       group('calendar', '月租服務', [['月租申請', 'login.html?next=apply'], ['申請進度', 'member.html'], ['申請流程', 'monthly.html'], ['月租抽籤公告', 'news.html?cat=lottery']], true),
       link('megaphone', '最新消息', 'news.html'),
       link('info', '關於富格', 'about.html'),
       link('pin', '合作洽詢', 'cooperation.html'),
-      link('phone', '聯絡我們', 'contact.html'),
-      el('a', { class: 'dr-row', href: 'member.html', id: 'dr-member' }, Fugo.icon('user'), memberLabel, Fugo.icon('chev-r', 'dr-chev'))),
+      link('phone', '聯絡我們', 'contact.html')),
     el('a', { class: 'dr-call', href: 'tel:0800899969' },
       Fugo.icon('phone'), el('span', null, el('small', { text: '聯絡客服' }), el('strong', { text: '0800-899-969' }))));
   const scrim = el('div', { class: 'scrim', hidden: true });
@@ -168,6 +169,8 @@
   Fugo.getSession().then((s) => {
     if (!s) return;
     Fugo.$$('[data-member-link]').forEach((a) => { a.textContent = '會員中心'; a.href = 'member.html'; });
+    memberLabel.textContent = '會員中心';
+    memberRow.href = 'member.html';
   }).catch(() => {});
 
   // ── 捲動進場動畫 ──
