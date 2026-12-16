@@ -35,6 +35,7 @@ $$;
 revoke all on function public.fugo_can_apply(bigint) from public, anon;
 grant execute on function public.fugo_can_apply(bigint) to authenticated;
 
+drop policy if exists "apps_insert_limits" on public.fugo_applications;
 create policy "apps_insert_limits" on public.fugo_applications
   as restrictive
   for insert to authenticated
@@ -55,6 +56,7 @@ create table if not exists public.fugo_audit_log (
 alter table public.fugo_audit_log enable row level security;
 revoke all on public.fugo_audit_log from anon, authenticated;
 grant select on public.fugo_audit_log to authenticated;
+drop policy if exists "audit_admin_read" on public.fugo_audit_log;
 create policy "audit_admin_read" on public.fugo_audit_log
   for select to authenticated
   using ((select public.fugo_is_admin()));
@@ -85,14 +87,19 @@ end;
 $$;
 revoke all on function public.fugo_audit() from public, anon, authenticated;
 
+drop trigger if exists fugo_audit_rentals on public.fugo_rentals;
 create trigger fugo_audit_rentals after insert or update or delete on public.fugo_rentals
   for each row execute function public.fugo_audit();
+drop trigger if exists fugo_audit_apps on public.fugo_applications;
 create trigger fugo_audit_apps after insert or update or delete on public.fugo_applications
   for each row execute function public.fugo_audit();
+drop trigger if exists fugo_audit_lots on public.fugo_lots;
 create trigger fugo_audit_lots after insert or update or delete on public.fugo_lots
   for each row execute function public.fugo_audit();
+drop trigger if exists fugo_audit_profiles on public.fugo_profiles;
 create trigger fugo_audit_profiles after update or delete on public.fugo_profiles
   for each row execute function public.fugo_audit();
+drop trigger if exists fugo_audit_admins on public.fugo_admins;
 create trigger fugo_audit_admins after insert or update or delete on public.fugo_admins
   for each row execute function public.fugo_audit();
 

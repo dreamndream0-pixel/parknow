@@ -82,7 +82,7 @@
   }
 
   async function loadLots() {
-    const { data, error } = await Fugo.client.from('fugo_lots').select('id, name').eq('active', true).order('sort_order');
+    const { data, error } = await Fugo.client.from('fugo_lots').select('id, name').eq('active', true).eq('allow_monthly', true).order('sort_order');
     if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
     lots = data || [];
     $('#ap-lot').replaceChildren(
@@ -138,16 +138,22 @@
 
   async function loadRentals() {
     const box = $('#my-rentals');
-    const { data, error } = await Fugo.client.from('fugo_rentals')
-      .select('id, plate, space_no, monthly_fee, start_date, end_date, paid_until, payment_status, status, fugo_lots(name)')
-      .eq('user_id', user.id).order('end_date', { ascending: false });
+    // 用 fugo_my_rentals() 讀（不含後台內部備註）；資料庫還沒更新到這個函式時，退回直接讀資料表
+    let { data, error } = await Fugo.client.rpc('fugo_my_rentals');
+    if (error && (error.code === 'PGRST202' || /fugo_my_rentals/.test(error.message || ''))) {
+      const old = await Fugo.client.from('fugo_rentals')
+        .select('id, plate, space_no, monthly_fee, start_date, end_date, paid_until, payment_status, status, fugo_lots(name)')
+        .eq('user_id', user.id).order('end_date', { ascending: false });
+      error = old.error;
+      data = (old.data || []).map((r) => ({ ...r, lot_name: r.fugo_lots && r.fugo_lots.name }));
+    }
     if (error) return box.replaceChildren(el('p', { class: 'empty', text: Fugo.errText(error) }));
     if (!data.length) return box.replaceChildren(el('p', { class: 'empty', text: '目前沒有月租車位' }));
     box.replaceChildren(...data.map((r) => {
       const [label, cls] = PAY_STATUS[r.payment_status] || [r.payment_status, 'b-mute'];
       return el('div', { class: 'list-item' },
         el('div', null,
-          el('h4', null, (r.fugo_lots && r.fugo_lots.name) || '停車場', r.space_no ? `（車位 ${r.space_no}）` : '', ' ',
+          el('h4', null, r.lot_name || '停車場', r.space_no ? `（車位 ${r.space_no}）` : '', ' ',
             el('span', { class: 'badge ' + cls, text: label }),
             r.status === 'ended' ? el('span', { class: 'badge b-mute', text: '已結束' }) : null),
           el('p', { text: `車牌 ${r.plate}｜月租 ${Fugo.fmtMoney(r.monthly_fee)}｜租期 ${Fugo.fmtDate(r.start_date)} ～ ${Fugo.fmtDate(r.end_date)}${r.paid_until ? '｜已繳至 ' + Fugo.fmtDate(r.paid_until) : ''}` })));
