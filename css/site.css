@@ -616,3 +616,9 @@ body.pub > .ph,body.pub > .pf{flex:none}
   .ph-nav{display:none}
   .ph-menu{display:flex}
 }
+
+/* 手機：資訊列表的標題和內容之間留間距（先前被較後面的規則蓋掉） */
+@media (max-width:640px){
+  .info-list dt{padding-right:14px}
+}
+.info-page .page-p + .page-h2{margin-top:32px}
