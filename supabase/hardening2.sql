@@ -119,3 +119,27 @@ revoke all on function public.fugo_apps_no_duplicate_plate() from public, anon, 
 drop trigger if exists fugo_apps_no_duplicate_plate on public.fugo_applications;
 create trigger fugo_apps_no_duplicate_plate before insert on public.fugo_applications
   for each row execute function public.fugo_apps_no_duplicate_plate();
+
+-- 會員手機不能和其他會員重複（Email 由 Supabase Auth 保證不重複）。
+-- 用觸發器而不是唯一索引：既有的重複資料不會被擋，只擋之後新填或修改的手機。
+create or replace function public.fugo_profiles_no_duplicate_phone()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.phone is null then return new; end if;
+  if tg_op = 'UPDATE' and new.phone is not distinct from old.phone then return new; end if;
+  perform pg_advisory_xact_lock(pg_catalog.hashtext('fugo_phone:' || new.phone));
+  if exists (select 1 from public.fugo_profiles p where p.phone = new.phone and p.id <> new.id) then
+    raise exception 'phone_duplicate';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.fugo_profiles_no_duplicate_phone() from public, anon, authenticated;
+
+drop trigger if exists fugo_profiles_no_duplicate_phone on public.fugo_profiles;
+create trigger fugo_profiles_no_duplicate_phone before insert or update on public.fugo_profiles
+  for each row execute function public.fugo_profiles_no_duplicate_phone();
