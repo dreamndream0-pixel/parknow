@@ -565,3 +565,26 @@ body.pub > .ph,body.pub > .pf{flex:none}
   .pin{width:32px;height:32px;border-width:2.5px}
   .pin-p{font-size:15px}
 }
+
+/* ── 說明頁（停車場據點、月租服務、聯絡我們、關於富格）── */
+.info-page .page-lead{margin:16px 0 24px;font-size:17px;color:#33415a}
+.info-page .page-h2{margin:40px 0 14px;font-size:20px;font-weight:900;color:var(--navy)}
+.info-page .page-p{color:#33415a}
+.info-page .page-p a,.info-page .about-lead a,.page-links a{color:var(--o-d);font-weight:700}
+.info-lots{list-style:none;border-top:1px solid var(--line)}
+.info-lots li{position:relative}
+.page-cta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.page-cta .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.page-cta .btn .ico{width:20px;height:20px}
+.page-links{list-style:none;border-top:1px solid var(--line)}
+.page-links li{padding:13px 0;border-bottom:1px solid var(--line)}
+.info-page .about-lead{max-width:none}
+.pf h3 a{color:inherit;text-decoration:none}
+.find-head .find-all{margin-left:auto}
+@media (max-width:640px){
+  .info-page .page-lead{font-size:14px;margin:12px 0 18px}
+  .info-page .page-h2{font-size:16px;margin:28px 0 10px}
+  .info-page .page-p,.page-links li{font-size:13.5px}
+  .page-cta{gap:8px;margin-top:18px}
+  .page-cta .btn-lg{padding:12px 8px;font-size:14px}
+}
