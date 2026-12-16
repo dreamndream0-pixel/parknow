@@ -82,7 +82,7 @@
     el('div', { class: 'dr-body' },
       memberRow,
       group('park', '停車據點', [['地圖找車位', 'index.html#find'], ['據點列表', 'lots.html']], true),
-      group('calendar', '月租服務', [['月租申請', 'login.html?next=apply'], ['申請進度', 'member.html'], ['申請流程', 'monthly.html'], ['月租抽籤公告', 'news.html?cat=lottery']], true),
+      group('calendar', '月租服務', [['月租申請／進度查詢', 'login.html?next=apply'], ['申請流程', 'monthly.html'], ['月租抽籤公告', 'news.html?cat=lottery']], true),
       link('megaphone', '最新消息', 'news.html'),
       link('info', '關於富格', 'about.html'),
       link('pin', '合作洽詢', 'cooperation.html'),
