@@ -267,3 +267,9 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 .cf-agree input{flex:none;width:18px;height:18px;margin-top:3px}
 #dlg-confirm .kv dd{font-weight:700;word-break:break-word}
 #dlg-confirm .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* 欄位標題右側的小勾選（例：外籍人士） */
+.field .label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.field .label-row label{margin-bottom:0}
+.field .inline-check{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--muted);cursor:pointer}
+.field .inline-check input{width:16px;height:16px;padding:0;margin:0;flex:none}

@@ -49,8 +49,19 @@
 
   const isComplete = (p) => Boolean(p && p.full_name && p.phone);
 
+  // 姓名規則：一般填中文姓名；勾選「外籍人士」可以填英文姓名
+  const CN_NAME = /^[\u4e00-\u9fff\u3400-\u4dbf·‧]{2,20}$/;
+  const EN_NAME = /^[A-Za-z][A-Za-z .,'\-]{1,49}$/;
+  function setForeign(on) {
+    $('#pf-foreign').checked = on;
+    $('#pf-name-label').textContent = on ? '英文姓名' : '中文姓名';
+    $('#pf-name').placeholder = on ? '例：John Smith（與證件相同）' : '例：王小明';
+  }
+  $('#pf-foreign').addEventListener('change', (e) => setForeign(e.target.checked));
+
   function fillProfile(p) {
     $('#pf-name').value = (p && p.full_name) || (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
+    setForeign(false);   // 每次都要本人勾選，避免暱稱或自動帶入的英文名被當成外籍人士
     let phone = (p && p.phone) || '';
     if (!phone && user.phone && /^886\d{9}$/.test(user.phone)) phone = '0' + user.phone.slice(3);
     $('#pf-phone').value = phone;
@@ -61,8 +72,13 @@
     e.preventDefault();
     const full_name = $('#pf-name').value.trim();
     const phone = Fugo.normalizePhone($('#pf-phone').value);
-    if (!full_name) return Fugo.showMsg(msg, 'err', '請填寫中文姓名');
-    if (!/^[\u4e00-\u9fff\u3400-\u4dbf·‧]{2,20}$/.test(full_name)) return Fugo.showMsg(msg, 'err', '請填寫中文姓名（例：王小明），不要用英文或暱稱');
+    const foreign = $('#pf-foreign').checked;
+    if (!full_name) return Fugo.showMsg(msg, 'err', foreign ? '請填寫英文姓名' : '請填寫中文姓名');
+    if (foreign) {
+      if (!EN_NAME.test(full_name)) return Fugo.showMsg(msg, 'err', '請填寫英文姓名（例：John Smith），只能用英文字母');
+    } else if (!CN_NAME.test(full_name)) {
+      return Fugo.showMsg(msg, 'err', '請填寫中文姓名（例：王小明）。外籍人士請勾選「外籍人士」後填英文姓名');
+    }
     if (!Fugo.isTwMobile(phone)) return Fugo.showMsg(msg, 'err', '請填寫正確的手機號碼（例：0912345678）');
     const btn = e.target.querySelector('button');
     btn.disabled = true;
