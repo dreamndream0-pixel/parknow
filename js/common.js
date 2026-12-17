@@ -175,7 +175,7 @@
       Fugo.el('label', { class: 'line-support-toggle', for: 'line-support-toggle' },
         Fugo.el('span', { class: 'line-support-open' }, Fugo.el('span', { 'aria-hidden': 'true', text: '×' }), Fugo.el('span', { class: 'line-support-sr', text: '收起客服按鈕' })),
         Fugo.el('span', { class: 'line-support-tag', text: 'LINE客服' })),
-      Fugo.el('a', { class: 'line-support-link', href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'LINE 客服 @980gulhj' },
+      Fugo.el('a', { class: 'line-support-link', href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'LINE 客服 @fugo' },
         Fugo.el('span', { class: 'line-support-bubble', 'aria-hidden': 'true' }),
         Fugo.el('span', { class: 'line-support-label', text: 'LINE 客服' })));
     document.body.append(box);

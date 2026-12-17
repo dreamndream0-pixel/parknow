@@ -13,7 +13,7 @@ window.FUGO_CONFIG = {
   LINE_LOGIN_ENABLED: true,
   // Cloudflare Turnstile「我不是機器人」驗證的 Site Key（公開值）；留空＝不啟用
   TURNSTILE_SITE_KEY: '0x4AAAAAAGQwwFS9Nu-m2TKD',
-  // 右下角 LINE 客服（官方帳號 @980gulhj）
+  // 右下角 LINE 客服（官方帳號 @fugo）
   LINE_URL: 'https://lin.ee/Ty82aqJ',
   // 首頁地圖的 Google Maps JavaScript API 金鑰（瀏覽器金鑰，公開值）。
   // 務必在 Google Cloud 設定「網站限制」只允許 fugoparking.com/*，並限定只能用 Maps JavaScript API。

@@ -129,7 +129,7 @@
     el('a', { class: 'help-row', href: 'tel:0800899969' }, Fugo.icon('phone'),
       el('span', null, el('strong', { text: '撥打客服專線' }), el('small', { text: '0800-899-969' })), Fugo.icon('chev-r', 'dr-chev')),
     lineUrl ? el('a', { class: 'help-row', href: lineUrl, target: '_blank', rel: 'noopener noreferrer' }, el('img', { src: 'assets/line-icon.png', alt: '', class: 'help-line' }),
-      el('span', null, el('strong', { text: 'LINE 線上客服' }), el('small', { text: '@980gulhj' })), Fugo.icon('chev-r', 'dr-chev')) : null,
+      el('span', null, el('strong', { text: 'LINE 線上客服' }), el('small', { text: '@fugo' })), Fugo.icon('chev-r', 'dr-chev')) : null,
     el('div', { class: 'help-row static' }, Fugo.icon('building'),
       el('span', null, el('strong', { text: '總公司' }), el('small', { text: '台中市北區台灣大道二段360號18樓之3' }))),
     el('button', { type: 'button', class: 'btn btn-line full sheet-close', text: '關閉' }));
