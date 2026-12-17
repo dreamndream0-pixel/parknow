@@ -55,8 +55,14 @@
     box.className = 'msg ' + kind;
     box.textContent = text;
     box.classList.remove('hidden');
+    // 頁面層級的通知（data-float）固定顯示在畫面底部中間：點一下關閉，錯誤／成功訊息 7 秒後自動消失
+    if (box.hasAttribute('data-float')) {
+      clearTimeout(box._floatTimer);
+      if (!box._floatBound) { box._floatBound = true; box.addEventListener('click', () => Fugo.hideMsg(box)); }
+      if (kind !== 'info') box._floatTimer = setTimeout(() => Fugo.hideMsg(box), 7000);
+    }
   };
-  Fugo.hideMsg = (box) => box && box.classList.add('hidden');
+  Fugo.hideMsg = (box) => { if (box) { clearTimeout(box._floatTimer); box.classList.add('hidden'); } };
 
   Fugo.mapUrl = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 
