@@ -169,7 +169,8 @@
   async function init() {
     if (!Fugo.ready) return root.replaceChildren(note('系統設定尚未完成，暫時無法顯示抽籤活動。', 'lt-empty'));
     const [res, cnt] = await Promise.all([
-      Fugo.client.from('fugo_lotteries').select('*').order('reg_end', { ascending: false }),
+      // 管理員登入時資料庫也會回傳已下架的活動，前台一律只顯示已發布的
+      Fugo.client.from('fugo_lotteries').select('*').eq('published', true).order('reg_end', { ascending: false }),
       Fugo.client.rpc('fugo_lottery_counts'),
     ]);
     if (res.error) return root.replaceChildren(note('讀取失敗，請稍後再試。', 'lt-empty'));
