@@ -682,3 +682,11 @@ body.pub > .ph,body.pub > .pf{flex:none}
   .intro-bg img{transform:scale(1.04)}
 }
 .intro-sub span{display:inline-block}
+/* 導入頁按鈕：縮小、置中、放在畫面底部；膠囊高度減少 20%（58 → 46） */
+.intro-body{padding-bottom:18px}
+.intro-title{margin-top:auto}
+.intro-sub{margin-bottom:0}
+.intro-actions{margin-top:auto;align-self:center;width:min(250px,74%);max-width:none;gap:12px}
+.intro-btn{min-height:46px;font-size:16px;padding:0 20px}
+@media (hover:hover) and (min-width:900px){.intro-actions{width:auto;justify-content:center}.intro-btn{min-width:180px}}
+@media (max-height:620px){.intro-btn{min-height:42px}}
