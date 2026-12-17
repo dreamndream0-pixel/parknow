@@ -322,5 +322,5 @@ h1,h2{font-family:'Noto Serif TC','Noto Sans TC',serif;letter-spacing:.04em}
 
 /* 後台：抽籤活動 */
 #dlg-lottery,#dlg-entries{max-width:760px}
-.dlg-foot #lf-del{margin-right:auto}
+.dlg-foot #yf-del{margin-right:auto}
 #le-body select{padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff}

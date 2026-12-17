@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261218a">
+<link rel="stylesheet" href="css/style.css?v=20261218b">
 </head>
 <body data-no-line>
 <header class="topbar">
@@ -141,11 +141,11 @@
 
       <!-- 抽籤活動 -->
       <section class="panel hidden" id="tab-lottery">
-        <div class="toolbar"><button class="btn btn-orange btn-sm" id="lt-add" type="button">＋ 新增抽籤活動</button></div>
+        <div class="toolbar"><button class="btn btn-orange btn-sm" id="ly-add" type="button">＋ 新增抽籤活動</button></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>登記期間</th><th>地點</th><th>標題</th><th>車種</th><th>登記數</th><th>狀態</th><th>操作</th></tr></thead>
-            <tbody id="lt-body"></tbody>
+            <tbody id="ly-body"></tbody>
           </table>
         </div>
       </section>
@@ -286,33 +286,33 @@
 <!-- 抽籤活動編輯 -->
 <dialog id="dlg-lottery">
   <form id="form-lottery" method="dialog" novalidate>
-    <div class="dlg-head" id="lt-title">新增抽籤活動</div>
+    <div class="dlg-head" id="ly-title">新增抽籤活動</div>
     <div class="dlg-body">
-      <div id="lf-msg" class="msg hidden" role="alert"></div>
-      <div class="field"><label for="lf-head">標題 <span class="req">*</span></label><input id="lf-head" maxlength="80" placeholder="例：116年度潭子區公所停車場汽車月租抽籤線上登記"></div>
+      <div id="yf-msg" class="msg hidden" role="alert"></div>
+      <div class="field"><label for="yf-head">標題 <span class="req">*</span></label><input id="yf-head" maxlength="80" placeholder="例：116年度潭子區公所停車場汽車月租抽籤線上登記"></div>
       <div class="grid2">
-        <div class="field"><label for="lf-lot">停車場（選填）</label><select id="lf-lot"></select><div class="hint">選了會自動帶入地點，前台也會出現「查看停車場位置」</div></div>
-        <div class="field"><label for="lf-type">車種 <span class="req">*</span></label><select id="lf-type"><option value="汽車">汽車</option><option value="機車">機車</option></select></div>
-        <div class="field"><label for="lf-place">地點名稱 <span class="req">*</span></label><input id="lf-place" maxlength="40" placeholder="例：潭子區公所共享停車場"></div>
-        <div class="field"><label for="lf-quota">名額（選填）</label><input id="lf-quota" type="number" min="1" max="9999" step="1"></div>
-        <div class="field"><label for="lf-city">縣市</label><input id="lf-city" maxlength="10" placeholder="例：台中市"></div>
-        <div class="field"><label for="lf-district">行政區</label><input id="lf-district" maxlength="10" placeholder="例：潭子區"></div>
-        <div class="field"><label for="lf-start">登記開始 <span class="req">*</span></label><input id="lf-start" type="datetime-local"></div>
-        <div class="field"><label for="lf-end">登記截止 <span class="req">*</span></label><input id="lf-end" type="datetime-local"></div>
+        <div class="field"><label for="yf-lot">停車場（選填）</label><select id="yf-lot"></select><div class="hint">選了會自動帶入地點，前台也會出現「查看停車場位置」</div></div>
+        <div class="field"><label for="yf-type">車種 <span class="req">*</span></label><select id="yf-type"><option value="汽車">汽車</option><option value="機車">機車</option></select></div>
+        <div class="field"><label for="yf-place">地點名稱 <span class="req">*</span></label><input id="yf-place" maxlength="40" placeholder="例：潭子區公所共享停車場"></div>
+        <div class="field"><label for="yf-quota">名額（選填）</label><input id="yf-quota" type="number" min="1" max="9999" step="1"></div>
+        <div class="field"><label for="yf-city">縣市</label><input id="yf-city" maxlength="10" placeholder="例：台中市"></div>
+        <div class="field"><label for="yf-district">行政區</label><input id="yf-district" maxlength="10" placeholder="例：潭子區"></div>
+        <div class="field"><label for="yf-start">登記開始 <span class="req">*</span></label><input id="yf-start" type="datetime-local"></div>
+        <div class="field"><label for="yf-end">登記截止 <span class="req">*</span></label><input id="yf-end" type="datetime-local"></div>
       </div>
-      <div class="field"><label for="lf-summary">活動說明</label><textarea id="lf-summary" rows="3" maxlength="1000"></textarea></div>
-      <div class="field"><label for="lf-regplace">登記方式</label><textarea id="lf-regplace" rows="2" maxlength="500" placeholder="例：請於登記期間在本頁線上登記"></textarea></div>
-      <div class="field"><label for="lf-draw">抽籤日期</label><textarea id="lf-draw" rows="2" maxlength="500" placeholder="例：抽籤日期：12月11日（五）&#10;抽籤公告：12月14日（一）"></textarea></div>
-      <div class="field"><label for="lf-discount">優惠標準</label><textarea id="lf-discount" rows="2" maxlength="1000"></textarea></div>
-      <div class="field"><label for="lf-fee">月租費率</label><textarea id="lf-fee" rows="2" maxlength="500" placeholder="例：汽車月租 2,000 元／月"></textarea></div>
-      <div class="field"><label for="lf-contact">地點與聯絡訊息</label><textarea id="lf-contact" rows="2" maxlength="500"></textarea></div>
-      <div class="field"><label for="lf-result">抽籤結果</label><textarea id="lf-result" rows="4" maxlength="5000"></textarea><div class="hint">抽籤後再填，填了前台就會顯示。沒填的欄位前台不會出現。每按一次 Enter 換一段。</div></div>
-      <div class="field"><label for="lf-pub">狀態</label>
-        <select id="lf-pub"><option value="1">發布（網站看得到）</option><option value="0">下架（先存草稿）</option></select></div>
+      <div class="field"><label for="yf-summary">活動說明</label><textarea id="yf-summary" rows="3" maxlength="1000"></textarea></div>
+      <div class="field"><label for="yf-regplace">登記方式</label><textarea id="yf-regplace" rows="2" maxlength="500" placeholder="例：請於登記期間在本頁線上登記"></textarea></div>
+      <div class="field"><label for="yf-draw">抽籤日期</label><textarea id="yf-draw" rows="2" maxlength="500" placeholder="例：抽籤日期：12月11日（五）&#10;抽籤公告：12月14日（一）"></textarea></div>
+      <div class="field"><label for="yf-discount">優惠標準</label><textarea id="yf-discount" rows="2" maxlength="1000"></textarea></div>
+      <div class="field"><label for="yf-fee">月租費率</label><textarea id="yf-fee" rows="2" maxlength="500" placeholder="例：汽車月租 2,000 元／月"></textarea></div>
+      <div class="field"><label for="yf-contact">地點與聯絡訊息</label><textarea id="yf-contact" rows="2" maxlength="500"></textarea></div>
+      <div class="field"><label for="yf-result">抽籤結果</label><textarea id="yf-result" rows="4" maxlength="5000"></textarea><div class="hint">抽籤後再填，填了前台就會顯示。沒填的欄位前台不會出現。每按一次 Enter 換一段。</div></div>
+      <div class="field"><label for="yf-pub">狀態</label>
+        <select id="yf-pub"><option value="1">發布（網站看得到）</option><option value="0">下架（先存草稿）</option></select></div>
     </div>
     <div class="dlg-foot">
-      <button class="btn btn-danger hidden" type="button" id="lf-del">刪除</button>
-      <button class="btn btn-line" type="button" id="lf-cancel">取消</button>
+      <button class="btn btn-danger hidden" type="button" id="yf-del">刪除</button>
+      <button class="btn btn-line" type="button" id="yf-cancel">取消</button>
       <button class="btn btn-orange" type="submit" value="save">儲存</button>
     </div>
   </form>
@@ -376,10 +376,10 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261218a"></script>
+<script src="js/config.js?v=20261218b"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261218a"></script>
-<script src="js/map.js?v=20261218a"></script>
-<script src="js/admin.js?v=20261218a"></script>
+<script src="js/common.js?v=20261218b"></script>
+<script src="js/map.js?v=20261218b"></script>
+<script src="js/admin.js?v=20261218b"></script>
 </body>
 </html>
