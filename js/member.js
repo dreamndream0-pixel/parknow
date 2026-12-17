@@ -143,7 +143,7 @@
     $('#dlg-profile').close();
     Fugo.toast('會員資料已儲存');
     lockProfile();
-    if ($('#member-area').classList.contains('hidden')) await openMemberArea();
+    if ($('#member-area').classList.contains('hidden')) { await openMemberArea(); setTab('apply'); }
   });
 
   on('#dup-back', 'click', () => $('#dlg-dup').close());
@@ -167,7 +167,35 @@
     box.classList.remove('hidden');
     $('#lb-text').textContent = linked ? '已綁定 LINE，之後可以用 LINE 登入這個帳號。' : '綁定 LINE 後，可以直接用 LINE 登入這個帳號。';
     $('#lb-btn').classList.toggle('hidden', linked);
+    // 解除綁定：帳號必須還有其他登入方式（Google 或 Email），否則解除後就登不進來了
+    const others = ((user && user.identities) || []).filter((i) => !/line/i.test(String(i.provider || ''))).length;
+    const canUnlink = linked && others > 0;
+    if ($('#lb-unlink')) $('#lb-unlink').classList.toggle('hidden', !canUnlink);
+    if (linked && !canUnlink) $('#lb-text').textContent = '這個帳號是用 LINE 登入的，LINE 是唯一的登入方式，無法解除綁定。';
   }
+  on('#lb-unlink', 'click', async (e) => {
+    if (!confirm('確定要解除 LINE 綁定嗎？解除後就不能用 LINE 登入這個帳號，要改用原本的 Google 或 Email 登入。')) return;
+    e.target.disabled = true;
+    try {
+      const { data, error } = await Fugo.client.auth.getUserIdentities();
+      if (error) throw error;
+      const list = (data && data.identities) || [];
+      const line = list.find((i) => /line/i.test(String(i.provider || '')));
+      if (!line) throw new Error('not_linked');
+      if (list.length < 2) throw new Error('only_identity');
+      const res = await Fugo.client.auth.unlinkIdentity(line);
+      if (res.error) throw res.error;
+      const fresh = await Fugo.client.auth.getUser();
+      if (fresh.data && fresh.data.user) user = fresh.data.user;
+      Fugo.toast('已解除 LINE 綁定');
+      showLineBind(hasLine(user));
+    } catch (err) {
+      const m = String((err && err.message) || '');
+      Fugo.showMsg(msg, 'err', /only_identity|single_identity|at least/i.test(m) ? 'LINE 是這個帳號唯一的登入方式，無法解除綁定。'
+        : /manual linking/i.test(m) ? '解除綁定功能尚未開放，請稍後再試。' : '解除綁定沒有成功，請再試一次。');
+    }
+    e.target.disabled = false;
+  });
   async function initLineBind() {
     if (!$('#line-bind') || !Fugo.cfg.LINE_LOGIN_ENABLED) return;
     // 從 LINE 授權頁回來時，網址會帶結果
@@ -204,11 +232,26 @@
     }
   });
 
+  // ── 分頁：會員中心／申請月租車位／我的申請／我的月租車位 ──
+  const TABS = ['home', 'apply', 'apps', 'rentals'];
+  function setTab(name) {
+    if (!TABS.includes(name)) name = 'home';
+    document.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== name));
+    document.querySelectorAll('#member-tabs [data-tab]').forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+      if (on && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+  }
+  document.querySelectorAll('#member-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');
+    if ($('#member-tabs')) $('#member-tabs').classList.remove('hidden');
+    setTab(location.hash === '#apply' ? 'apply' : 'home');
     initLineBind();
     await Promise.all([loadLots(), loadApps(), loadRentals()]);
-    if (location.hash === '#apply') $('#apply').scrollIntoView({ behavior: 'smooth' });
   }
 
   async function loadLots() {
@@ -269,6 +312,7 @@
     dlgConfirm.close();
     $('#form-apply').reset();
     Fugo.toast('申請已送出，客服會盡快與您聯絡');
+    setTab('apps');
     loadApps();
   });
 
