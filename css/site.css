@@ -690,3 +690,7 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .intro-btn{min-height:46px;font-size:16px;padding:0 20px}
 @media (hover:hover) and (min-width:900px){.intro-actions{width:auto;justify-content:center}.intro-btn{min-width:180px}}
 @media (max-height:620px){.intro-btn{min-height:42px}}
+/* 導入頁按鈕：兩顆排在同一排 */
+.intro-actions{flex-direction:row;width:min(340px,100%);gap:10px}
+.intro-btn{flex:1 1 0;min-width:0;padding:0 10px;font-size:15px;letter-spacing:.08em;white-space:nowrap}
+@media (hover:hover) and (min-width:900px){.intro-actions{width:min(420px,100%)}.intro-btn{min-width:0}}
