@@ -12,6 +12,7 @@
   const redirectTo = here + (params.get('next') === 'apply' ? '?next=apply' : '');
 
   if (!cfg.PHONE_LOGIN_ENABLED) $('#tab-phone').classList.add('hidden');
+  if (params.get('relink') === '1') Fugo.showMsg(msg, 'info', '請用原本註冊的 Google 或 Email 登入。登入後到會員中心按「綁定 LINE」。');
   if (!cfg.GOOGLE_LOGIN_ENABLED) $('#btn-google').classList.add('hidden');
   if (cfg.LINE_LOGIN_ENABLED && $('#btn-line')) $('#btn-line').classList.remove('hidden');
   if (!cfg.GOOGLE_LOGIN_ENABLED && !cfg.LINE_LOGIN_ENABLED) $('.divider').classList.add('hidden');

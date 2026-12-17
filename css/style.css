@@ -295,3 +295,6 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 .btn-line-login{width:100%;margin-top:10px;background:#fff;color:#3c4043;border:1.5px solid #dadce0}
 .btn-line-login:hover{background:#f8f9fa}
 .btn-line-login img{width:24px;height:24px;display:block}
+
+/* 會員中心：LINE 綁定 */
+.lb-btn{width:auto;margin-top:6px;display:inline-flex;align-items:center;gap:10px}

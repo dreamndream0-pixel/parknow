@@ -172,3 +172,26 @@ create policy "profiles_admin_update" on public.fugo_profiles
   for update to authenticated
   using ((select public.fugo_is_admin()))
   with check ((select public.fugo_is_admin()));
+
+-- 用 LINE 登入的新帳號若填到已註冊過的手機，會引導改用原帳號登入再綁定 LINE。
+-- 這個函式讓會員刪除「自己剛開出來的空帳號」：沒有 Email、沒填手機、沒有申請或月租才會刪。
+create or replace function public.fugo_delete_my_empty_account()
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then return false; end if;
+  if exists (select 1 from auth.users u where u.id = uid and u.email is not null and u.email <> '') then return false; end if;
+  if exists (select 1 from public.fugo_profiles p where p.id = uid and p.phone is not null) then return false; end if;
+  if exists (select 1 from public.fugo_applications a where a.user_id = uid) then return false; end if;
+  if exists (select 1 from public.fugo_rentals r where r.user_id = uid) then return false; end if;
+  delete from auth.users where id = uid;
+  return true;
+end;
+$$;
+revoke all on function public.fugo_delete_my_empty_account() from public, anon;
+grant execute on function public.fugo_delete_my_empty_account() to authenticated;

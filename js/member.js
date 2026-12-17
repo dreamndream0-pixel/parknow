@@ -125,6 +125,14 @@
     const { data, error } = await Fugo.client.from('fugo_profiles').update(pendingProfile).eq('id', user.id).select('id');
     if (error) {
       btn.disabled = false;
+      // 用 LINE 新開的帳號填到已註冊過的手機：引導改用原帳號登入再綁定 LINE
+      if (/phone_duplicate/i.test(error.message || '') && !user.email && viaLine(user) && $('#dlg-dup')) {
+        $('#dup-phone').textContent = pendingProfile.phone;
+        Fugo.hideMsg($('#dup-msg'));
+        $('#dlg-profile').close();
+        $('#dlg-dup').showModal();
+        return;
+      }
       return Fugo.showMsg($('#pc-msg'), 'err', Fugo.errText(error));
     }
     if (!data || !data.length) {
@@ -138,8 +146,67 @@
     if ($('#member-area').classList.contains('hidden')) await openMemberArea();
   });
 
+  on('#dup-back', 'click', () => $('#dlg-dup').close());
+  on('#dup-switch', 'click', async (e) => {
+    e.target.disabled = true;
+    // 刪掉這個剛用 LINE 開出來的空帳號（否則這個 LINE 會被佔住，之後綁定不了），再回登入頁
+    const { data, error } = await Fugo.client.rpc('fugo_delete_my_empty_account');
+    if (error || data !== true) {
+      e.target.disabled = false;
+      return Fugo.showMsg($('#dup-msg'), 'err', '無法切換帳號，請聯絡客服協助。');
+    }
+    try { await Promise.race([Fugo.client.auth.signOut({ scope: 'local' }), new Promise((r) => setTimeout(r, 3000))]); } catch (err) { /* 帳號已刪除，忽略 */ }
+    location.replace('login.html?relink=1');
+  });
+
+  // ── LINE 綁定 ──
+  const hasLine = (u) => viaLine(u) || ((u && u.identities) || []).some((i) => /line/i.test(String(i.provider || '')));
+  function showLineBind(linked) {
+    const box = $('#line-bind');
+    if (!box || !Fugo.cfg.LINE_LOGIN_ENABLED) return;
+    box.classList.remove('hidden');
+    $('#lb-text').textContent = linked ? '已綁定 LINE，之後可以用 LINE 登入這個帳號。' : '綁定 LINE 後，可以直接用 LINE 登入這個帳號。';
+    $('#lb-btn').classList.toggle('hidden', linked);
+  }
+  async function initLineBind() {
+    if (!$('#line-bind') || !Fugo.cfg.LINE_LOGIN_ENABLED) return;
+    // 從 LINE 授權頁回來時，網址會帶結果
+    const back = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const errCode = back.get('error_code') || hash.get('error_code') || '';
+    const errDesc = back.get('error_description') || hash.get('error_description') || '';
+    const wasLinking = back.get('linked') === '1';
+    if (errCode || errDesc || wasLinking) history.replaceState(null, '', location.pathname);
+    let linked = hasLine(user);
+    if (wasLinking && !errCode && !errDesc) {
+      try {
+        const { data } = await Fugo.client.auth.getUser();
+        if (data && data.user) { user = data.user; linked = hasLine(user); }
+      } catch (err) { /* 用現有資料判斷 */ }
+      if (linked) Fugo.toast('LINE 綁定成功');
+    }
+    showLineBind(linked);
+    if (errCode || errDesc) {
+      const text = /identity_already_exists|already linked|already exists/i.test(errCode + ' ' + errDesc)
+        ? '這個 LINE 已經綁定在另一個會員帳號，無法重複綁定。如需協助請聯絡客服。'
+        : '綁定 LINE 沒有成功，請再試一次。';
+      Fugo.showMsg(msg, 'err', text);
+    }
+  }
+  on('#lb-btn', 'click', async (e) => {
+    e.target.disabled = true;
+    const { error } = await Fugo.client.auth.linkIdentity({ provider: 'custom:line', options: { redirectTo: location.origin + location.pathname + '?linked=1' } });
+    if (error) {
+      e.target.disabled = false;
+      const m = String(error.message || '');
+      Fugo.showMsg(msg, 'err', /manual linking/i.test(m) ? '綁定功能尚未開放，請稍後再試。' : Fugo.errText(error));
+      msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');
+    initLineBind();
     await Promise.all([loadLots(), loadApps(), loadRentals()]);
     if (location.hash === '#apply') $('#apply').scrollIntoView({ behavior: 'smooth' });
   }

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217r">
+<link rel="stylesheet" href="css/style.css?v=20261217s">
 </head>
 <body>
 <header class="topbar">
@@ -55,6 +55,13 @@
       </section>
 
       <div id="member-area" class="hidden">
+        <!-- LINE 綁定 -->
+        <section class="panel hidden" id="line-bind">
+          <h2>LINE 綁定</h2>
+          <p class="sub" id="lb-text">綁定 LINE 後，可以直接用 LINE 登入這個帳號。</p>
+          <button class="btn btn-line-login lb-btn" id="lb-btn" type="button"><img src="assets/line-icon.png" alt="" width="24" height="24">綁定 LINE</button>
+        </section>
+
         <!-- 申請月租 -->
         <section class="panel" id="apply">
           <h2>申請月租車位</h2>
@@ -88,6 +95,20 @@
     </div>
   </div>
 </main>
+
+<dialog id="dlg-dup">
+  <div class="dlg-head">這支手機已經註冊過</div>
+  <div class="dlg-body">
+    <div id="dup-msg" class="msg hidden"></div>
+    <p class="cf-lead">手機號碼 <strong id="dup-phone"></strong> 已經是富格停車的會員。</p>
+    <p class="cf-lead">請改用<strong>原本註冊的方式</strong>（Google 或 Email）登入，登入後在會員中心按「綁定 LINE」，之後就可以用 LINE 登入同一個帳號。</p>
+    <p class="hint">忘記當初用哪種方式註冊，請聯絡客服協助查詢。</p>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-line" type="button" id="dup-back">返回修改手機</button>
+    <button class="btn btn-orange" type="button" id="dup-switch">改用原帳號登入</button>
+  </div>
+</dialog>
 
 <dialog id="dlg-profile">
   <form id="form-profile-confirm" novalidate>
@@ -125,9 +146,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261217r"></script>
+<script src="js/config.js?v=20261217s"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261217r"></script>
-<script src="js/member.js?v=20261217r"></script>
+<script src="js/common.js?v=20261217s"></script>
+<script src="js/member.js?v=20261217s"></script>
 </body>
 </html>
