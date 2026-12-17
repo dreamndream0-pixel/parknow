@@ -292,6 +292,6 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 .app-menu-who:empty{display:none}
 
 /* LINE 登入按鈕 */
-.btn-line-login{width:100%;margin-top:10px;background:#06c755;color:#fff;border:1.5px solid #06c755}
-.btn-line-login:hover{background:#05b34c}
-.btn-line-login svg{width:22px;height:22px}
+.btn-line-login{width:100%;margin-top:10px;background:#fff;color:#3c4043;border:1.5px solid #dadce0}
+.btn-line-login:hover{background:#f8f9fa}
+.btn-line-login img{width:24px;height:24px;display:block}
