@@ -82,7 +82,7 @@
     el('div', { class: 'dr-body' },
       memberRow,
       group('park', '停車據點', [['地圖找車位', 'index.html#find'], ['據點列表', 'lots.html']], true),
-      group('calendar', '月租服務', [['月租申請／進度查詢', 'login.html?next=apply'], ['申請流程', 'monthly.html'], ['月租抽籤公告', 'news.html?cat=lottery']], true),
+      group('calendar', '月租服務', [['抽籤登記', 'lottery.html'], ['月租申請', 'login.html?next=apply'], ['進度查詢', 'login.html?next=apps']], true),
       link('megaphone', '最新消息', 'news.html'),
       link('info', '關於富格', 'about.html'),
       link('pin', '合作洽詢', 'cooperation.html'),
@@ -157,6 +157,21 @@
     if (drawer.classList.contains('open')) closeDrawer();
     closeSheet();
   });
+
+  // ── 電腦版主選單：「月租服務」改成下拉選單 ──
+  const navMonthly = document.querySelector('.ph-nav a[href="monthly.html"]');
+  if (navMonthly) {
+    const dd = el('span', { class: 'ph-dd' });
+    const menu = el('span', { class: 'ph-dd-menu' },
+      el('a', { href: 'lottery.html', text: '抽籤登記' }),
+      el('a', { href: 'login.html?next=apply', text: '月租申請' }),
+      el('a', { href: 'login.html?next=apps', text: '進度查詢' }),
+      el('a', { href: 'monthly.html', text: '申請流程' }));
+    navMonthly.replaceWith(dd);
+    navMonthly.setAttribute('aria-haspopup', 'true');
+    if (page === 'monthly') navMonthly.setAttribute('aria-current', 'page');
+    dd.append(navMonthly, menu);
+  }
 
   // ── 手機底部列 ──
   const tab = (key, icon, label, href) => el('a', { class: 'tab' + (page === key ? ' on' : ''), href, 'aria-current': page === key ? 'page' : null },

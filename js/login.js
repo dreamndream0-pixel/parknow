@@ -7,9 +7,14 @@
 
   // 只允許站內固定頁面，避免被利用成轉址跳板
   const params = new URLSearchParams(location.search);
-  const next = params.get('next') === 'apply' ? 'member.html#apply' : 'member.html';
+  const nx = params.get('next');
+  const lotteryId = /^\d{1,9}$/.test(params.get('id') || '') ? params.get('id') : '';
+  const next = nx === 'apply' ? 'member.html#apply'
+    : nx === 'apps' ? 'member.html#apps'
+      : nx === 'lottery' && lotteryId ? 'lottery.html?id=' + lotteryId
+        : 'member.html';
   const here = location.origin + location.pathname;
-  const redirectTo = here + (params.get('next') === 'apply' ? '?next=apply' : '');
+  const redirectTo = here + (nx === 'apply' || nx === 'apps' ? '?next=' + nx : nx === 'lottery' && lotteryId ? '?next=lottery&id=' + lotteryId : '');
 
   if (!cfg.PHONE_LOGIN_ENABLED) $('#tab-phone').classList.add('hidden');
   if (params.get('relink') === '1') Fugo.showMsg(msg, 'info', '請用原本註冊的 Google 或 Email 登入。登入後到會員中心按「綁定 LINE」。');

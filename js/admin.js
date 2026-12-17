@@ -22,8 +22,9 @@
     $$('.admin-tabs button').forEach((x) => x.classList.toggle('on', x === b));
     if (b.dataset.tab === 'audit') loadAudit();
     if (b.dataset.tab === 'news') loadNews();
+    if (b.dataset.tab === 'lottery') loadLotteries();
     if (b.dataset.tab === 'inquiries') loadInquiries();
-    ['rentals', 'apps', 'members', 'inquiries', 'lots', 'news', 'audit'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    ['rentals', 'apps', 'members', 'inquiries', 'lots', 'lottery', 'news', 'audit'].forEach((t) => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
   }));
 
   async function init() {
@@ -508,6 +509,173 @@
     $('#dlg-news').close();
     Fugo.toast(rec.published ? '消息已發布，網站馬上看得到' : '已存成下架狀態，網站不會顯示');
     loadNews();
+  });
+
+  // ── 抽籤活動 ──
+  const ENTRY_STATUS = { registered: '已登記', won: '中籤', waitlist: '備取', lost: '未中籤' };
+  let lotteries = [], lotteryCounts = {}, editingLottery = null, entriesOf = null, entries = [];
+  // 後台輸入的時間一律當作台灣時間
+  const toLocalInput = (iso) => {
+    if (!iso) return '';
+    const p = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(new Date(iso)).forEach((x) => { p[x.type] = x.value; });
+    return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+  };
+  const fromLocalInput = (v) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) ? v.slice(0, 16) + ':00+08:00' : null);
+  const twTime = (iso) => new Date(iso).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const lotteryPhase = (l) => {
+    if (!l.published) return ['已下架', 'b-mute'];
+    const now = Date.now();
+    if (now < new Date(l.reg_start).getTime()) return ['即將開始', 'b-blue'];
+    if (now > new Date(l.reg_end).getTime()) return ['已截止', 'b-warn'];
+    return ['登記中', 'b-ok'];
+  };
+  async function loadLotteries() {
+    const [res, cnt] = await Promise.all([
+      db().from('fugo_lotteries').select('*').order('reg_end', { ascending: false }).order('id', { ascending: false }),
+      db().from('fugo_lottery_entries').select('lottery_id'),
+    ]);
+    if (res.error) return Fugo.toast(Fugo.errText(res.error));
+    lotteries = res.data;
+    lotteryCounts = {};
+    (cnt.data || []).forEach((e) => { lotteryCounts[e.lottery_id] = (lotteryCounts[e.lottery_id] || 0) + 1; });
+    renderLotteries();
+  }
+  function renderLotteries() {
+    const body = $('#lt-body');
+    if (!lotteries.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 7, class: 'empty', text: '還沒有抽籤活動' })));
+    body.replaceChildren(...lotteries.map((l) => {
+      const ph = lotteryPhase(l);
+      return el('tr', null,
+        el('td', null, twTime(l.reg_start), el('br'), '～ ' + twTime(l.reg_end)),
+        el('td', { text: l.place }),
+        el('td', { text: l.title }),
+        el('td', { text: l.car_type }),
+        el('td', { text: String(lotteryCounts[l.id] || 0) + (l.quota ? ' / ' + l.quota : '') }),
+        el('td', null, el('span', { class: 'badge ' + ph[1], text: ph[0] })),
+        el('td', null,
+          el('button', { class: 'btn btn-line btn-sm', type: 'button', text: '編輯', onclick: () => openLottery(l) }), ' ',
+          el('button', { class: 'btn btn-line btn-sm', type: 'button', text: '名單', onclick: () => openEntries(l) })));
+    }));
+  }
+  function openLottery(l) {
+    editingLottery = l || null;
+    $('#lt-title').textContent = l ? '編輯抽籤活動' : '新增抽籤活動';
+    $('#lf-lot').replaceChildren(el('option', { value: '', text: '（不指定）' }), ...lots.map((x) => el('option', { value: x.id, text: x.name })));
+    $('#lf-lot').value = l && l.lot_id ? String(l.lot_id) : '';
+    $('#lf-head').value = l ? l.title : '';
+    $('#lf-type').value = l ? l.car_type : '汽車';
+    $('#lf-place').value = l ? l.place : '';
+    $('#lf-quota').value = l && l.quota ? l.quota : '';
+    $('#lf-city').value = l ? l.city || '' : '';
+    $('#lf-district').value = l ? l.district || '' : '';
+    $('#lf-start').value = l ? toLocalInput(l.reg_start) : '';
+    $('#lf-end').value = l ? toLocalInput(l.reg_end) : '';
+    [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result']]
+      .forEach(([id, col]) => { $('#lf-' + id).value = l ? l[col] || '' : ''; });
+    $('#lf-pub').value = !l || l.published ? '1' : '0';
+    $('#lf-del').classList.toggle('hidden', !l);
+    Fugo.hideMsg($('#lf-msg'));
+    $('#dlg-lottery').showModal();
+  }
+  $('#lt-add').addEventListener('click', () => openLottery(null));
+  $('#lf-cancel').addEventListener('click', () => $('#dlg-lottery').close());
+  // 選了停車場就帶入地點（已填的不蓋掉）
+  $('#lf-lot').addEventListener('change', () => {
+    const x = lots.find((o) => String(o.id) === $('#lf-lot').value);
+    if (!x) return;
+    if (!$('#lf-place').value.trim()) $('#lf-place').value = x.name;
+    const m = /^(.{2,3}[市縣])(.{1,4}?[區鄉鎮市])/.exec(x.address || '');
+    if (m && !$('#lf-city').value.trim()) $('#lf-city').value = m[1];
+    if (m && !$('#lf-district').value.trim()) $('#lf-district').value = m[2];
+  });
+  $('#lf-del').addEventListener('click', async () => {
+    if (!editingLottery) return;
+    const n = lotteryCounts[editingLottery.id] || 0;
+    if (!confirm('確定要刪除「' + editingLottery.title + '」？' + (n ? '這場活動的 ' + n + ' 筆登記也會一起刪除。' : '') + '刪除後無法復原（只想暫時不顯示可改成「下架」）。')) return;
+    const { error } = await db().from('fugo_lotteries').delete().eq('id', editingLottery.id);
+    if (error) return Fugo.showMsg($('#lf-msg'), 'err', Fugo.errText(error));
+    $('#dlg-lottery').close();
+    Fugo.toast('抽籤活動已刪除');
+    loadLotteries();
+  });
+  $('#form-lottery').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const box = $('#lf-msg');
+    const txt = (id) => $('#lf-' + id).value.replace(/\r/g, '').trim() || null;
+    const quota = $('#lf-quota').value.trim();
+    const rec = {
+      title: $('#lf-head').value.trim(),
+      lot_id: $('#lf-lot').value ? Number($('#lf-lot').value) : null,
+      car_type: $('#lf-type').value,
+      place: $('#lf-place').value.trim(),
+      quota: quota ? Number(quota) : null,
+      city: txt('city'), district: txt('district'),
+      reg_start: fromLocalInput($('#lf-start').value),
+      reg_end: fromLocalInput($('#lf-end').value),
+      summary: txt('summary'), reg_place: txt('regplace'), draw_info: txt('draw'), discount: txt('discount'),
+      fee: txt('fee'), contact: txt('contact'), result: txt('result'),
+      published: $('#lf-pub').value === '1',
+      updated_at: new Date().toISOString(),
+    };
+    if (!rec.title) return Fugo.showMsg(box, 'err', '請填標題');
+    if (!rec.place) return Fugo.showMsg(box, 'err', '請填地點名稱');
+    if (!rec.reg_start || !rec.reg_end) return Fugo.showMsg(box, 'err', '請選登記開始與截止時間');
+    if (new Date(rec.reg_end) <= new Date(rec.reg_start)) return Fugo.showMsg(box, 'err', '登記截止時間要晚於開始時間');
+    if (rec.quota !== null && !(Number.isInteger(rec.quota) && rec.quota >= 1 && rec.quota <= 9999)) return Fugo.showMsg(box, 'err', '名額請填 1～9999 的整數');
+    const q = editingLottery ? db().from('fugo_lotteries').update(rec).eq('id', editingLottery.id) : db().from('fugo_lotteries').insert(rec);
+    const { error } = await q;
+    if (error) return Fugo.showMsg(box, 'err', Fugo.errText(error));
+    $('#dlg-lottery').close();
+    Fugo.toast(rec.published ? '抽籤活動已發布，網站馬上看得到' : '已存成下架狀態，網站不會顯示');
+    loadLotteries();
+  });
+
+  async function openEntries(l) {
+    entriesOf = l;
+    $('#le-title').textContent = '登記名單｜' + l.title;
+    Fugo.hideMsg($('#le-msg'));
+    $('#le-body').replaceChildren(el('tr', null, el('td', { colspan: 6, class: 'empty', text: '載入中…' })));
+    $('#dlg-entries').showModal();
+    try {
+      entries = await fetchAll(() => db().from('fugo_lottery_entries').select('*').eq('lottery_id', l.id).order('id'));
+    } catch (err) {
+      entries = [];
+      Fugo.showMsg($('#le-msg'), 'err', Fugo.errText(err));
+    }
+    renderEntries();
+  }
+  function renderEntries() {
+    const body = $('#le-body');
+    if (!entries.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 6, class: 'empty', text: '還沒有人登記' })));
+    body.replaceChildren(...entries.map((en) => {
+      const m = memberById(en.user_id) || {};
+      const sel = el('select', { 'aria-label': '結果' }, Object.entries(ENTRY_STATUS).map(([k, v]) => el('option', { value: k, text: v })));
+      sel.value = en.status;
+      sel.addEventListener('change', async () => {
+        const { error } = await db().from('fugo_lottery_entries').update({ status: sel.value }).eq('id', en.id);
+        if (error) { sel.value = en.status; return Fugo.showMsg($('#le-msg'), 'err', Fugo.errText(error)); }
+        en.status = sel.value;
+        Fugo.toast('已更新：' + (m.full_name || en.plate) + ' → ' + ENTRY_STATUS[en.status]);
+      });
+      return el('tr', null,
+        el('td', { text: String(en.id) }),
+        el('td', { text: m.full_name || '—' }),
+        el('td', { text: m.phone || '—' }),
+        el('td', { text: en.plate }),
+        el('td', { text: twTime(en.created_at) }),
+        el('td', null, sel));
+    }));
+  }
+  $('#le-close').addEventListener('click', () => { $('#dlg-entries').close(); loadLotteries(); });
+  $('#le-export').addEventListener('click', () => {
+    if (!entriesOf) return;
+    download(`抽籤登記名單_${entriesOf.place}_${Fugo.today()}.csv`, ['編號', '姓名', '手機', 'Email', '車牌', '登記時間', '結果'],
+      entries.map((en) => {
+        const m = memberById(en.user_id) || {};
+        return [en.id, m.full_name, m.phone, m.email, en.plate, twTime(en.created_at), ENTRY_STATUS[en.status] || en.status];
+      }));
   });
 
   // ── 合作洽詢 ──

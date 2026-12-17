@@ -319,3 +319,8 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
 
 /* 標題改用思源宋體（試作版；要換回黑體把這一段刪掉即可）。管理後台沒有載入宋體，維持黑體 */
 h1,h2{font-family:'Noto Serif TC','Noto Sans TC',serif;letter-spacing:.04em}
+
+/* 後台：抽籤活動 */
+#dlg-lottery,#dlg-entries{max-width:760px}
+.dlg-foot #lf-del{margin-right:auto}
+#le-body select{padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff}

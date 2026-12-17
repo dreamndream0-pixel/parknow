@@ -1,0 +1,127 @@
+-- 富格停車 — 月租抽籤登記
+-- fugo_lotteries：抽籤活動（後台新增／修改；公開只能讀「已發布」）
+-- fugo_lottery_entries：會員的登記（只能在登記期間內、資料填妥後登記自己的；一場活動一人一筆、一個車牌一筆）
+-- 所有異動寫入 fugo_audit_log
+
+create table if not exists public.fugo_lotteries (
+  id bigint generated always as identity primary key,
+  lot_id bigint references public.fugo_lots(id),
+  city text check (city is null or char_length(city) <= 10),
+  district text check (district is null or char_length(district) <= 10),
+  place text not null check (char_length(place) between 1 and 40),
+  title text not null check (char_length(title) between 1 and 80),
+  car_type text not null default '汽車' check (car_type in ('汽車','機車')),
+  summary text check (summary is null or char_length(summary) <= 1000),
+  reg_start timestamptz not null,
+  reg_end timestamptz not null,
+  reg_place text check (reg_place is null or char_length(reg_place) <= 500),
+  draw_info text check (draw_info is null or char_length(draw_info) <= 500),
+  discount text check (discount is null or char_length(discount) <= 1000),
+  fee text check (fee is null or char_length(fee) <= 500),
+  contact text check (contact is null or char_length(contact) <= 500),
+  result text check (result is null or char_length(result) <= 5000),
+  quota int check (quota is null or quota between 1 and 9999),
+  published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (reg_end > reg_start)
+);
+alter table public.fugo_lotteries enable row level security;
+
+drop policy if exists "lotteries_public_read" on public.fugo_lotteries;
+create policy "lotteries_public_read" on public.fugo_lotteries
+  for select to anon, authenticated
+  using (published or (select public.fugo_is_admin()));
+
+drop policy if exists "lotteries_admin_write" on public.fugo_lotteries;
+create policy "lotteries_admin_write" on public.fugo_lotteries
+  for all to authenticated
+  using ((select public.fugo_is_admin()))
+  with check ((select public.fugo_is_admin()));
+
+create index if not exists fugo_lotteries_end_idx on public.fugo_lotteries (reg_end desc, id desc);
+create index if not exists fugo_lotteries_lot_idx on public.fugo_lotteries (lot_id);
+
+drop trigger if exists fugo_audit_lotteries on public.fugo_lotteries;
+create trigger fugo_audit_lotteries after insert or update or delete on public.fugo_lotteries
+  for each row execute function public.fugo_audit();
+
+-- ───────── 會員登記 ─────────
+create table if not exists public.fugo_lottery_entries (
+  id bigint generated always as identity primary key,
+  lottery_id bigint not null references public.fugo_lotteries(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  plate text not null check (plate ~ '^[A-Z0-9]{2,4}-[A-Z0-9]{2,4}$'),
+  status text not null default 'registered' check (status in ('registered','won','waitlist','lost')),
+  created_at timestamptz not null default now(),
+  unique (lottery_id, user_id),
+  unique (lottery_id, plate)
+);
+create index if not exists fugo_lottery_entries_user_idx on public.fugo_lottery_entries(user_id);
+alter table public.fugo_lottery_entries enable row level security;
+
+-- 這場活動現在能不能登記：已發布、在登記期間內
+create or replace function public.fugo_lottery_open(p_lottery bigint)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.fugo_lotteries l
+    where l.id = p_lottery and l.published and now() >= l.reg_start and now() <= l.reg_end
+  );
+$$;
+revoke all on function public.fugo_lottery_open(bigint) from public, anon;
+grant execute on function public.fugo_lottery_open(bigint) to authenticated;
+
+drop policy if exists "entries_select_own_or_admin" on public.fugo_lottery_entries;
+create policy "entries_select_own_or_admin" on public.fugo_lottery_entries
+  for select to authenticated
+  using (user_id = (select auth.uid()) or (select public.fugo_is_admin()));
+
+drop policy if exists "entries_insert_own" on public.fugo_lottery_entries;
+create policy "entries_insert_own" on public.fugo_lottery_entries
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and status = 'registered'
+    and (select public.fugo_profile_complete())
+    and (select public.fugo_lottery_open(lottery_id))
+  );
+
+-- 會員在登記期間內可以取消自己的登記（不能修改，要改車牌請取消後重新登記）
+drop policy if exists "entries_delete_own_open" on public.fugo_lottery_entries;
+create policy "entries_delete_own_open" on public.fugo_lottery_entries
+  for delete to authenticated
+  using (
+    (user_id = (select auth.uid()) and status = 'registered' and (select public.fugo_lottery_open(lottery_id)))
+    or (select public.fugo_is_admin())
+  );
+
+drop policy if exists "entries_admin_update" on public.fugo_lottery_entries;
+create policy "entries_admin_update" on public.fugo_lottery_entries
+  for update to authenticated
+  using ((select public.fugo_is_admin()))
+  with check ((select public.fugo_is_admin()));
+
+drop trigger if exists fugo_audit_lottery_entries on public.fugo_lottery_entries;
+create trigger fugo_audit_lottery_entries after insert or update or delete on public.fugo_lottery_entries
+  for each row execute function public.fugo_audit();
+
+-- 公開的「目前登記人數」（只回傳數字，不透露是誰）
+create or replace function public.fugo_lottery_counts()
+returns table (lottery_id bigint, entries bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.lottery_id, count(*)
+  from public.fugo_lottery_entries e
+  join public.fugo_lotteries l on l.id = e.lottery_id and l.published
+  group by e.lottery_id;
+$$;
+revoke all on function public.fugo_lottery_counts() from public;
+grant execute on function public.fugo_lottery_counts() to anon, authenticated;

@@ -249,7 +249,7 @@
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');
     if ($('#member-tabs')) $('#member-tabs').classList.remove('hidden');
-    setTab(location.hash === '#apply' ? 'apply' : 'home');
+    setTab(location.hash === '#apply' ? 'apply' : location.hash === '#apps' ? 'apps' : 'home');
     initLineBind();
     await Promise.all([loadLots(), loadApps(), loadRentals()]);
   }

@@ -1,0 +1,187 @@
+// 富格停車 — 月租抽籤登記（活動列表、活動詳情、會員登記）
+// 資料來自後台（Supabase fugo_lotteries）；誰能登記、何時能登記由資料庫規則把關。
+(function () {
+  'use strict';
+  const { el, $ } = Fugo;
+  const root = $('#lottery-root');
+  const params = new URLSearchParams(location.search);
+  const wantId = /^\d{1,9}$/.test(params.get('id') || '') ? Number(params.get('id')) : null;
+  const STATUS = { registered: '已登記，等待抽籤', won: '中籤', waitlist: '備取', lost: '未中籤' };
+  let filter = 'open';
+
+  const fmt = (d) => new Date(d).toLocaleString('zh-TW', {
+    timeZone: 'Asia/Taipei', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  });
+  const phase = (l) => {
+    const now = Date.now();
+    if (now < new Date(l.reg_start).getTime()) return 'soon';
+    if (now > new Date(l.reg_end).getTime()) return 'closed';
+    return 'open';
+  };
+  const PHASE = { open: ['開放登記中', 'lt-open'], soon: ['即將開始', 'lt-soon'], closed: ['登記已截止', 'lt-closed'] };
+  const lines = (text) => String(text || '').split('\n').map((s) => s.trim()).filter(Boolean).map((s) => el('p', { text: s }));
+  const note = (text, cls) => el('p', { class: 'lt-note' + (cls ? ' ' + cls : ''), text });
+
+  function errText(err) {
+    const m = String((err && err.message) || '');
+    if (/lottery_id_user_id/.test(m)) return '您已經登記過這場抽籤';
+    if (/lottery_id_plate/.test(m)) return '這個車牌已經登記過這場抽籤';
+    if (/row-level security/i.test(m)) return '目前無法登記：可能已超過登記期間，或會員資料尚未填寫完整';
+    return Fugo.errText(err);
+  }
+
+  // ── 列表 ──
+  function card(l, count) {
+    const p = phase(l);
+    return el('li', null,
+      el('a', { class: 'lt-card', href: 'lottery.html?id=' + l.id },
+        el('span', { class: 'lt-area' }, el('span', { text: l.city || '' }), el('strong', { text: l.district || '' })),
+        el('span', { class: 'lt-main' },
+          el('span', { class: 'lt-top' },
+            el('strong', { class: 'lt-place', text: l.place }),
+            el('span', { class: 'lt-badge ' + PHASE[p][1], text: PHASE[p][0] }),
+            el('span', { class: 'lt-badge lt-type', text: l.car_type })),
+          el('span', { class: 'lt-title', text: l.title }),
+          el('span', { class: 'lt-when', text: '登記期間：' + fmt(l.reg_start) + ' ～ ' + fmt(l.reg_end) }),
+          count ? el('span', { class: 'lt-when', text: '目前登記 ' + count + ' 人' + (l.quota ? '・名額 ' + l.quota + ' 位' : '') }) : null),
+        el('span', { class: 'lt-go' }, '查看詳情', Fugo.icon('chev-r'))));
+  }
+
+  function renderList(all, counts) {
+    const tabs = [['open', '開放登記中'], ['soon', '即將開始'], ['closed', '已截止']];
+    const bar = el('div', { class: 'tabs3 lt-tabs', role: 'tablist', 'aria-label': '抽籤活動狀態' },
+      tabs.map(([k, label]) => el('button', {
+        type: 'button', role: 'tab', class: filter === k ? 'on' : null, 'aria-selected': String(filter === k), text: label,
+        onclick: () => { filter = k; renderList(all, counts); },
+      })));
+    const shown = all.filter((l) => phase(l) === filter)
+      .sort((a, b) => (filter === 'closed' ? new Date(b.reg_end) - new Date(a.reg_end) : new Date(a.reg_end) - new Date(b.reg_end)));
+    const openN = all.filter((l) => phase(l) === 'open').length;
+    root.replaceChildren(
+      el('h1', { class: 'bar-title', text: '抽籤登記' }),
+      el('p', { class: 'lt-lead', text: '月租車位登記人數超過車位數時，以公開抽籤決定。請在登記期間內完成線上登記。' }),
+      bar,
+      el('p', { class: 'lt-count', text: '目前共有 ' + openN + ' 項開放中的抽籤活動' }),
+      shown.length
+        ? el('ul', { class: 'lt-list' }, shown.map((l) => card(l, counts[l.id])))
+        : el('p', { class: 'lt-empty', text: filter === 'open' ? '目前沒有開放登記的抽籤活動。' : filter === 'soon' ? '目前沒有即將開始的抽籤活動。' : '還沒有已截止的抽籤活動。' }));
+  }
+
+  // ── 詳情 ──
+  async function renderDetail(l, count) {
+    const p = phase(l);
+    document.title = l.title + '｜富格停車';
+    const box = el('div', { class: 'lt-reg', id: 'lt-reg' }, note('載入中…'));
+    const secs = [
+      ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
+      ['登記方式', lines(l.reg_place)],
+      ['抽籤日期', lines(l.draw_info)],
+      ['優惠標準', lines(l.discount)],
+      ['月租費率', lines(l.fee)],
+      ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
+      ['抽籤結果', lines(l.result)],
+    ].filter((s) => s[1].length);
+    root.replaceChildren(
+      el('p', { class: 'lt-crumb' }, el('a', { href: 'lottery.html', text: '抽籤登記' }), ' ／ ', l.place),
+      el('h1', { class: 'bar-title', text: l.title }),
+      el('p', { class: 'lt-tags' },
+        el('span', { class: 'lt-badge ' + PHASE[p][1], text: PHASE[p][0] }),
+        el('span', { class: 'lt-badge lt-type', text: l.car_type }),
+        el('span', { class: 'lt-when', text: '目前登記 ' + (count || 0) + ' 人' + (l.quota ? '・名額 ' + l.quota + ' 位' : '') })),
+      l.summary ? el('div', { class: 'lt-summary' }, lines(l.summary)) : null,
+      box,
+      el('ol', { class: 'lt-secs' }, secs.map(([title, body], i) => el('li', null,
+        el('h2', null, el('span', { class: 'lt-num', text: String(i + 1) }), title),
+        el('div', { class: 'lt-sec-body' }, body)))),
+      el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
+    await renderReg(l, box);
+  }
+
+  // 登記區：依「登記期間／是否登入／是否已登記」顯示不同內容
+  async function renderReg(l, box) {
+    const p = phase(l);
+    const session = await Fugo.getSession().catch(() => null);
+    let entry = null;
+    if (session) {
+      const { data } = await Fugo.client.from('fugo_lottery_entries').select('*').eq('lottery_id', l.id).eq('user_id', session.user.id).maybeSingle();
+      entry = data || null;
+    }
+    const msg = el('div', { class: 'msg hidden', role: 'alert' });
+
+    if (entry) {
+      const cancel = p === 'open' && entry.status === 'registered'
+        ? el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '取消登記' })
+        : null;
+      if (cancel) cancel.addEventListener('click', async () => {
+        if (!confirm('確定要取消這場抽籤的登記？取消後若要再參加，需在登記期間內重新登記。')) return;
+        cancel.disabled = true;
+        const { error } = await Fugo.client.from('fugo_lottery_entries').delete().eq('id', entry.id);
+        if (error) { cancel.disabled = false; return Fugo.showMsg(msg, 'err', errText(error)); }
+        Fugo.toast('已取消登記');
+        renderReg(l, box);
+      });
+      box.replaceChildren(
+        el('h2', { text: '您的登記' }),
+        el('dl', { class: 'lt-mine' },
+          el('dt', { text: '登記編號' }), el('dd', { text: String(entry.id) }),
+          el('dt', { text: '車牌' }), el('dd', { text: entry.plate }),
+          el('dt', { text: '登記時間' }), el('dd', { text: fmt(entry.created_at) }),
+          el('dt', { text: '狀態' }), el('dd', null, el('span', { class: 'lt-badge lt-st-' + entry.status, text: STATUS[entry.status] || entry.status }))),
+        msg, cancel,
+        p === 'open' && cancel ? note('要更改車牌，請先取消登記再重新登記。') : null);
+      return;
+    }
+    if (p === 'soon') return box.replaceChildren(el('h2', { text: '線上登記' }), note('尚未開始登記，請於 ' + fmt(l.reg_start) + ' 之後再來。'));
+    if (p === 'closed') return box.replaceChildren(el('h2', { text: '線上登記' }), note('登記已截止。' + (l.result ? '抽籤結果請見下方。' : '抽籤結果公布後會顯示在本頁。')));
+    if (!session) {
+      return box.replaceChildren(el('h2', { text: '線上登記' }), note('登記需要先登入會員。'),
+        el('a', { class: 'btn btn-orange', href: 'login.html?next=lottery&id=' + l.id, text: '登入後登記' }));
+    }
+    const profile = await Fugo.getProfile(session.user.id).catch(() => null);
+    if (!profile || !profile.full_name || !profile.phone) {
+      return box.replaceChildren(el('h2', { text: '線上登記' }), note('登記前請先到會員中心填寫姓名與手機，方便中籤時聯絡您。'),
+        el('a', { class: 'btn btn-orange', href: 'member.html', text: '前往會員中心' }));
+    }
+
+    const plate = el('input', { id: 'lt-plate', maxlength: '9', placeholder: '例：ABC-1234', autocomplete: 'off', autocapitalize: 'characters' });
+    const agree = el('input', { type: 'checkbox', id: 'lt-agree' });
+    const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記' });
+    const form = el('form', { novalidate: true },
+      el('p', { class: 'lt-who', text: '登記人：' + profile.full_name + '（' + profile.phone + '）' }),
+      el('div', { class: 'field' }, el('label', { for: 'lt-plate' }, l.car_type + '車牌 ', el('span', { class: 'req', text: '*' })), plate),
+      el('label', { class: 'lt-agree' }, agree, el('span', { text: '我已閱讀本活動說明，確認登記資料正確；每人每場限登記一次。' })),
+      msg, send);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = Fugo.normalizePlate(plate.value);
+      if (!Fugo.isPlate(v)) return Fugo.showMsg(msg, 'err', '車牌格式錯誤（例：ABC-1234）');
+      if (!agree.checked) return Fugo.showMsg(msg, 'err', '請勾選確認後再送出');
+      send.disabled = true;
+      const { error } = await Fugo.client.from('fugo_lottery_entries').insert({ lottery_id: l.id, plate: v });
+      send.disabled = false;
+      if (error) return Fugo.showMsg(msg, 'err', errText(error));
+      Fugo.toast('登記完成');
+      renderReg(l, box);
+    });
+    box.replaceChildren(el('h2', { text: '線上登記' }), form);
+  }
+
+  async function init() {
+    if (!Fugo.ready) return root.replaceChildren(note('系統設定尚未完成，暫時無法顯示抽籤活動。', 'lt-empty'));
+    const [res, cnt] = await Promise.all([
+      Fugo.client.from('fugo_lotteries').select('*').order('reg_end', { ascending: false }),
+      Fugo.client.rpc('fugo_lottery_counts'),
+    ]);
+    if (res.error) return root.replaceChildren(note('讀取失敗，請稍後再試。', 'lt-empty'));
+    const counts = {};
+    (cnt.data || []).forEach((c) => { counts[c.lottery_id] = c.entries; });
+    if (wantId !== null) {
+      const l = res.data.find((x) => x.id === wantId);
+      if (!l) return root.replaceChildren(note('找不到這場抽籤活動，可能已經下架。', 'lt-empty'), el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
+      return renderDetail(l, counts[l.id]);
+    }
+    if (!res.data.some((l) => phase(l) === 'open')) filter = res.data.some((l) => phase(l) === 'soon') ? 'soon' : 'open';
+    renderList(res.data, counts);
+  }
+  init();
+})();
