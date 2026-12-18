@@ -51,3 +51,7 @@ create table if not exists public.fugo_notify_config (
 );
 alter table public.fugo_notify_config enable row level security;
 revoke all on public.fugo_notify_config from anon, authenticated;   -- 只有伺服器端能讀寫
+
+-- ───────── LINE 通知會員（中籤／繳費） ─────────
+-- 由後台按鈕呼叫 Edge Function fugo-member-notify；紀錄寫在 fugo_member_notices，
+-- 收件人由 fugo_notice_targets() 查出（只給 service_role）。完整內容見 migration fugo_member_notices。

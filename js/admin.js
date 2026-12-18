@@ -144,11 +144,34 @@
         el('td', null, el('span', { class: 'badge ' + pc, text: pl }), r.paid_until ? el('div', { class: 'hint', text: '繳至 ' + Fugo.fmtDate(r.paid_until) }) : null),
         el('td', null, el('div', { class: 'row-actions' },
           el('button', { class: 'btn btn-line btn-sm', type: 'button', text: '編輯', onclick: () => openRental(r) }),
+          r.user_id && r.pay_url && r.payment_status !== 'paid' && r.status === 'active'
+            ? el('button', { class: 'btn btn-line btn-sm', type: 'button', text: '通知繳費', onclick: () => notifyPay(r) }) : null,
           el('button', { class: 'btn btn-danger btn-sm', type: 'button', text: '刪除', onclick: () => deleteRental(r) }))));
     }));
   }
   ['#rt-search', '#rt-lot', '#rt-filter'].forEach((s) => $(s).addEventListener('input', renderRentals));
 
+  // LINE 通知會員（中籤／繳費）。收件人和內容由伺服器決定，這裡只送出「哪一場／哪一筆」。
+  async function notifyMembers(body) {
+    const { data, error } = await db().functions.invoke('fugo-member-notify', { body });
+    if (error || !data || !data.ok) {
+      const why = data && data.reason === 'line_not_configured' ? 'LINE 還沒設定好' : data && data.reason === 'forbidden' ? '只有管理員可以發通知' : '請稍後再試';
+      return { ok: false, text: '通知沒有發出：' + why };
+    }
+    if (!data.total) return { ok: false, text: body.kind === 'won' ? '這場活動還沒有標成「中籤」的人。' : '這筆月租不能通知：要先綁定會員、開放繳費，而且還沒繳費。' };
+    const parts = [];
+    if (data.sent) parts.push('已發送 ' + data.sent + ' 位');
+    if (data.skipped) parts.push('之前通知過、這次略過 ' + data.skipped + ' 位');
+    if (data.no_line) parts.push('沒綁定 LINE ' + data.no_line + ' 位');
+    if (data.failed) parts.push('發送失敗 ' + data.failed + ' 位（多半是沒加官方帳號好友或已封鎖）');
+    return { ok: !data.no_line && !data.failed, text: parts.join('；') + '。' + (data.no_line || data.failed ? '沒收到的人請改用電話聯絡。' : '') };
+  }
+  async function notifyPay(r) {
+    if (!confirm('要發 LINE 通知「' + r.tenant_name + '」可以繳費了嗎？')) return;
+    let res = await notifyMembers({ kind: 'pay', rental_id: r.id });
+    if (res.text.startsWith('之前通知過') && confirm('這筆之前已經通知過，要再發一次嗎？')) res = await notifyMembers({ kind: 'pay', rental_id: r.id, resend: true });
+    alert(res.text);
+  }
   const PAY_URL = 'https://monthlyrental.utaggo.com.tw/search';   // 預設的繳費平台連結
   function openRental(r, prefill) {
     editingRental = r || null;
@@ -718,6 +741,17 @@
     }));
   }
   $('#le-close').addEventListener('click', () => { $('#dlg-entries').close(); loadLotteries(); });
+  $('#le-notify').addEventListener('click', async () => {
+    if (!entriesOf) return;
+    const n = entries.filter((e) => e.status === 'won').length;
+    if (!n) return Fugo.showMsg($('#le-msg'), 'err', '還沒有標成「中籤」的人。');
+    if (!confirm('要發 LINE 通知這場活動 ' + n + ' 位中籤（正取）的會員嗎？已經通知過的不會重複發。')) return;
+    const btn = $('#le-notify');
+    btn.disabled = true;
+    const res = await notifyMembers({ kind: 'won', lottery_id: entriesOf.id });
+    btn.disabled = false;
+    Fugo.showMsg($('#le-msg'), res.ok ? 'ok' : 'err', res.text);
+  });
   $('#le-export').addEventListener('click', () => {
     if (!entriesOf) return;
     download(`抽籤登記名單_${entriesOf.place}_${Fugo.today()}.csv`, ['籤號', '票種', '姓名', '手機', 'Email', '車牌', '登記時間', '結果'],
