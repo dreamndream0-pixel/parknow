@@ -515,6 +515,24 @@
   const ENTRY_STATUS = { registered: '已登記', won: '中籤', waitlist: '備取', lost: '未中籤' };
   const TICKET = { resident: '居民票', general: '一般票' };
   const lotNo = (id) => String(id).padStart(4, '0');
+  // 居民票範圍圖
+  const imgUrl = (path) => Fugo.cfg.SUPABASE_URL + '/storage/v1/object/public/fugo-lottery/' + path;
+  const IMG_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  let imgPath = null, imgBlobUrl = null;
+  function showImg(src) {
+    $('#yf-img-box').classList.toggle('hidden', !src);
+    if (src) $('#yf-img-prev').src = src; else $('#yf-img-prev').removeAttribute('src');
+  }
+  $('#yf-img').addEventListener('change', () => {
+    const f = $('#yf-img').files[0];
+    if (imgBlobUrl) { URL.revokeObjectURL(imgBlobUrl); imgBlobUrl = null; }
+    if (!f) return showImg(imgPath ? imgUrl(imgPath) : '');
+    if (!IMG_EXT[f.type]) { $('#yf-img').value = ''; return Fugo.showMsg($('#yf-msg'), 'err', '圖片請用 JPG、PNG 或 WebP 格式'); }
+    if (f.size > 5 * 1024 * 1024) { $('#yf-img').value = ''; return Fugo.showMsg($('#yf-msg'), 'err', '圖片請小於 5MB'); }
+    imgBlobUrl = URL.createObjectURL(f);
+    showImg(imgBlobUrl);
+  });
+  $('#yf-img-del').addEventListener('click', () => { $('#yf-img').value = ''; imgPath = null; showImg(''); });
   let lotteries = [], lotteryCounts = {}, editingLottery = null, entriesOf = null, entries = [];
   // 後台輸入的時間一律當作台灣時間
   const toLocalInput = (iso) => {
@@ -578,6 +596,9 @@
     [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result'], ['rules', 'rules']]
       .forEach(([id, col]) => { $('#yf-' + id).value = l ? l[col] || '' : ''; });
     $('#yf-pub').value = !l || l.published ? '1' : '0';
+    $('#yf-img').value = '';
+    imgPath = l ? l.resident_image || null : null;
+    showImg(imgPath ? imgUrl(imgPath) : '');
     $('#yf-del').classList.toggle('hidden', !l);
     Fugo.hideMsg($('#yf-msg'));
     $('#dlg-lottery').showModal();
@@ -629,9 +650,20 @@
     if (!rec.reg_start || !rec.reg_end) return Fugo.showMsg(box, 'err', '請選登記開始與截止時間');
     if (new Date(rec.reg_end) <= new Date(rec.reg_start)) return Fugo.showMsg(box, 'err', '登記截止時間要晚於開始時間');
     if ([qres, qgen].some((q) => q !== null && !(Number.isInteger(q) && q >= 0 && q <= 9999))) return Fugo.showMsg(box, 'err', '名額請填 0～9999 的整數');
+    // 有選新圖就先上傳
+    const file = $('#yf-img').files[0];
+    const oldPath = editingLottery ? editingLottery.resident_image : null;
+    if (file) {
+      const path = 'resident/' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '.' + IMG_EXT[file.type];
+      const up = await db().storage.from('fugo-lottery').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
+      if (up.error) return Fugo.showMsg(box, 'err', '圖片上傳失敗：' + Fugo.errText(up.error));
+      imgPath = path;
+    }
+    rec.resident_image = imgPath;
     const q = editingLottery ? db().from('fugo_lotteries').update(rec).eq('id', editingLottery.id) : db().from('fugo_lotteries').insert(rec);
     const { error } = await q;
     if (error) return Fugo.showMsg(box, 'err', Fugo.errText(error));
+    if (oldPath && oldPath !== imgPath) db().storage.from('fugo-lottery').remove([oldPath]).catch(() => {});   // 舊圖用不到了
     $('#dlg-lottery').close();
     Fugo.toast(rec.published ? '抽籤活動已發布，網站馬上看得到' : '已存成下架狀態，網站不會顯示');
     loadLotteries();

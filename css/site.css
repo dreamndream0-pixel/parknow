@@ -795,3 +795,7 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-dlg .lt-privacy{max-height:none;overflow:visible}
 .lt-dlg .lt-agree{margin:0;padding:12px 14px;border:1.5px solid var(--o);border-radius:10px;background:var(--o-soft);font-weight:700}
 .lt-dlg .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+.lt-fig{margin:12px 0 0}
+.lt-fig img{display:block;max-width:100%;height:auto;border:1.5px solid var(--line);border-radius:10px}
+.lt-fig figcaption{margin-top:6px;font-size:13px;color:var(--muted)}

@@ -9,6 +9,7 @@
   const STATUS = { registered: '已登記，等待抽籤', won: '中籤', waitlist: '備取', lost: '未中籤' };
   const TICKET = { resident: '居民票', general: '一般票' };
   const lotNo = (id) => String(id).padStart(4, '0');
+  const imgUrl = (path) => Fugo.cfg.SUPABASE_URL + '/storage/v1/object/public/fugo-lottery/' + path;
   let filter = 'open';
   const quotaText = (l) => {
     const parts = [];
@@ -96,7 +97,7 @@
       ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
       ['登記方式', lines(l.reg_place)],
       ['抽籤日期', lines(l.draw_info)],
-      ['票種與資格', lines(l.discount)],
+      ['票種與資格', lines(l.discount).concat(l.resident_image ? [el('figure', { class: 'lt-fig' }, el('a', { href: imgUrl(l.resident_image), target: '_blank', rel: 'noopener' }, el('img', { src: imgUrl(l.resident_image), alt: '居民票登記範圍圖', loading: 'lazy' })), el('figcaption', { text: '居民票登記範圍圖（點圖可放大）' }))] : [])],
       ['月租費率', lines(l.fee)],
       ['抽籤規則與注意事項', lines(l.rules)],
       ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],

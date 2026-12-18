@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleapis.com https://*.gstatic.com; connect-src 'self' https://kapktvwocibjvmqotbzh.supabase.co wss://kapktvwocibjvmqotbzh.supabase.co https://*.googleapis.com https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://kapktvwocibjvmqotbzh.supabase.co https://*.googleapis.com https://*.gstatic.com; connect-src 'self' https://kapktvwocibjvmqotbzh.supabase.co wss://kapktvwocibjvmqotbzh.supabase.co https://*.googleapis.com https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>管理後台｜富格停車</title>
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261218g">
+<link rel="stylesheet" href="css/style.css?v=20261219a">
 </head>
 <body data-no-line>
 <header class="topbar">
@@ -306,6 +306,10 @@
       <div class="field"><label for="yf-draw">抽籤日期</label><textarea id="yf-draw" rows="2" maxlength="500" placeholder="例：抽籤日期：12月11日（五）&#10;抽籤公告：12月14日（一）"></textarea></div>
       <div class="field"><label for="yf-discount">票種與資格</label><textarea id="yf-discount" rows="3" maxlength="1000" placeholder="例：居民票：設籍○○里，簽約時出示身分證與行照&#10;一般票：登記人為行照車主"></textarea></div>
       <div class="field"><label for="yf-fee">月租費率</label><textarea id="yf-fee" rows="2" maxlength="500" placeholder="例：汽車月租 2,000 元／月"></textarea></div>
+      <div class="field"><label for="yf-img">居民票範圍圖（選填）</label>
+        <input id="yf-img" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="hint">可上傳居民票的登記範圍圖或公告圖（JPG、PNG、WebP，5MB 以內），會顯示在活動頁的「票種與資格」。</div>
+        <div id="yf-img-box" class="yf-img-box hidden"><img id="yf-img-prev" alt="居民票範圍圖預覽"><button class="btn btn-line btn-sm" type="button" id="yf-img-del">移除圖片</button></div></div>
       <div class="field"><label for="yf-rules">抽籤規則與注意事項</label><textarea id="yf-rules" rows="6" maxlength="4000"></textarea></div>
       <div class="field"><label for="yf-contact">地點與聯絡訊息</label><textarea id="yf-contact" rows="2" maxlength="500"></textarea></div>
       <div class="field"><label for="yf-result">抽籤結果</label><textarea id="yf-result" rows="4" maxlength="5000"></textarea><div class="hint">抽籤後再填，填了前台就會顯示。沒填的欄位前台不會出現。每按一次 Enter 換一段。</div></div>
@@ -378,10 +382,10 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261218g"></script>
+<script src="js/config.js?v=20261219a"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261218g"></script>
-<script src="js/map.js?v=20261218g"></script>
-<script src="js/admin.js?v=20261218g"></script>
+<script src="js/common.js?v=20261219a"></script>
+<script src="js/map.js?v=20261219a"></script>
+<script src="js/admin.js?v=20261219a"></script>
 </body>
 </html>

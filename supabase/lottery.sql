@@ -159,3 +159,21 @@ as $$
 $$;
 revoke all on function public.fugo_lottery_roster(bigint) from public;
 grant execute on function public.fugo_lottery_roster(bigint) to anon, authenticated;
+
+-- ───────── 居民票範圍圖（後台上傳；公開讀取，只有管理員能上傳／刪除） ─────────
+alter table public.fugo_lotteries
+  add column if not exists resident_image text check (resident_image is null or resident_image ~ '^resident/[a-z0-9-]{1,60}\.(jpg|png|webp)$');
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fugo-lottery', 'fugo-lottery', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "fugo_lottery_img_admin_insert" on storage.objects;
+create policy "fugo_lottery_img_admin_insert" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'fugo-lottery' and (select public.fugo_is_admin()));
+
+drop policy if exists "fugo_lottery_img_admin_delete" on storage.objects;
+create policy "fugo_lottery_img_admin_delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'fugo-lottery' and (select public.fugo_is_admin()));
