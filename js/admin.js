@@ -676,7 +676,7 @@
     $('#le-body').replaceChildren(el('tr', null, el('td', { colspan: 7, class: 'empty', text: '載入中…' })));
     $('#dlg-entries').showModal();
     try {
-      entries = await fetchAll(() => db().from('fugo_lottery_entries').select('*').eq('lottery_id', l.id).order('id'));
+      entries = await fetchAll(() => db().from('fugo_lottery_entries').select('*').eq('lottery_id', l.id).order('no'));
     } catch (err) {
       entries = [];
       Fugo.showMsg($('#le-msg'), 'err', Fugo.errText(err));
@@ -697,7 +697,7 @@
         Fugo.toast('已更新：' + (m.full_name || en.plate) + ' → ' + ENTRY_STATUS[en.status]);
       });
       return el('tr', null,
-        el('td', { text: lotNo(en.id) }),
+        el('td', { text: lotNo(en.no) }),
         el('td', { text: TICKET[en.ticket] || en.ticket }),
         el('td', { text: m.full_name || '—' }),
         el('td', { text: m.phone || '—' }),
@@ -712,7 +712,7 @@
     download(`抽籤登記名單_${entriesOf.place}_${Fugo.today()}.csv`, ['籤號', '票種', '姓名', '手機', 'Email', '車牌', '登記時間', '結果'],
       entries.map((en) => {
         const m = memberById(en.user_id) || {};
-        return [lotNo(en.id), TICKET[en.ticket] || en.ticket, m.full_name, m.phone, m.email, en.plate, twTime(en.created_at), ENTRY_STATUS[en.status] || en.status];
+        return [lotNo(en.no), TICKET[en.ticket] || en.ticket, m.full_name, m.phone, m.email, en.plate, twTime(en.created_at), ENTRY_STATUS[en.status] || en.status];
       }));
   });
 

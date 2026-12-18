@@ -148,7 +148,7 @@
     const table = (rows, withStatus) => el('div', { class: 'lt-table' }, el('table', null,
       el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '聯絡電話', '票種'].concat(withStatus ? ['結果'] : []).map((h) => el('th', { text: h })))),
       el('tbody', null, rows.map((r) => el('tr', null,
-        el('td', { text: lotNo(r.id) + '號' }),
+        el('td', { text: lotNo(r.no) + '號' }),
         el('td', { text: r.name_masked }),
         el('td', { text: r.plate_masked }),
         el('td', { text: r.phone_masked }),
@@ -159,7 +159,7 @@
         data.length ? table(data, false) : note('目前還沒有人登記。'));
     }
     const order = { won: 0, waitlist: 1, lost: 2 };
-    const picked = data.filter((r) => r.status === 'won' || r.status === 'waitlist').sort((x, y) => order[x.status] - order[y.status] || x.id - y.id);
+    const picked = data.filter((r) => r.status === 'won' || r.status === 'waitlist').sort((x, y) => order[x.status] - order[y.status] || x.no - y.no);
     if (!drawn && !l.result) return body.replaceChildren(note('抽籤結果尚未公布，公布後會顯示在這裡。'));
     body.replaceChildren(
       l.result ? el('div', { class: 'lt-summary' }, lines(l.result)) : null,
@@ -195,7 +195,7 @@
       box.replaceChildren(
         el('h2', { text: '您的登記' }),
         el('dl', { class: 'lt-mine' },
-          el('dt', { text: '籤號' }), el('dd', { text: lotNo(entry.id) + '號' }),
+          el('dt', { text: '籤號' }), el('dd', { text: lotNo(entry.no) + '號' }),
           el('dt', { text: '票種' }), el('dd', { text: TICKET[entry.ticket] || entry.ticket }),
           el('dt', { text: '車牌' }), el('dd', { text: entry.plate }),
           el('dt', { text: '登記時間' }), el('dd', { text: fmt(entry.created_at) }),

@@ -177,3 +177,27 @@ drop policy if exists "fugo_lottery_img_admin_delete" on storage.objects;
 create policy "fugo_lottery_img_admin_delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'fugo-lottery' and (select public.fugo_is_admin()));
+
+-- ───────── 籤號：每場活動各自從 1 開始（取消登記後號碼不重排、不重複使用最大號以下的號碼） ─────────
+alter table public.fugo_lottery_entries add column if not exists no integer;
+update public.fugo_lottery_entries e set no = s.rn
+from (select id, row_number() over (partition by lottery_id order by id) rn from public.fugo_lottery_entries) s
+where s.id = e.id and e.no is null;
+alter table public.fugo_lottery_entries alter column no set not null;
+alter table public.fugo_lottery_entries drop constraint if exists fugo_lottery_entries_no_key;
+alter table public.fugo_lottery_entries add constraint fugo_lottery_entries_no_key unique (lottery_id, no);
+
+create or replace function public.fugo_lottery_entry_no()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('fugo_lottery_no'), new.lottery_id::int);
+  select coalesce(max(e.no), 0) + 1 into new.no
+  from public.fugo_lottery_entries e where e.lottery_id = new.lottery_id;
+  return new;
+end;
+$$;
+revoke all on function public.fugo_lottery_entry_no() from public, anon, authenticated;
+drop trigger if exists fugo_lottery_entry_no on public.fugo_lottery_entries;
+create trigger fugo_lottery_entry_no before insert on public.fugo_lottery_entries
+  for each row execute function public.fugo_lottery_entry_no();
+-- fugo_lottery_roster 另回傳 no 欄位並依 no 排序（見資料庫 migration fugo_lottery_entry_no）
