@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261219o">
+<link rel="stylesheet" href="css/style.css?v=20261219q">
 </head>
 <body data-no-line>
 <header class="topbar">
@@ -230,6 +230,10 @@
         <div class="field"><label for="rf-status">租約狀態</label><select id="rf-status"><option value="active">有效中</option><option value="ended">已結束</option></select></div>
         <div class="field"><label for="rf-member">綁定會員（選填）</label><select id="rf-member"></select><div class="hint">綁定後，會員可在會員中心看到這筆月租</div></div>
       </div>
+      <div class="field"><label for="rf-payopen">繳費連結</label>
+        <select id="rf-payopen"><option value="0">資料建立中（會員還不能繳費）</option><option value="1">已開放繳費（會員看得到「前往繳費」）</option></select>
+        <input id="rf-payurl" type="url" maxlength="500" placeholder="https://…">
+        <div class="hint">合約在繳費平台建好後，改成「已開放繳費」再儲存，會員的「我的月租車位」就會出現「前往繳費」按鈕。繳費狀態是「已繳費」時不會顯示按鈕。</div></div>
       <div class="field"><label for="rf-note">備註</label><textarea id="rf-note" maxlength="500"></textarea></div>
     </div>
     <div class="dlg-foot">
@@ -388,10 +392,10 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261219o"></script>
+<script src="js/config.js?v=20261219q"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261219o"></script>
-<script src="js/map.js?v=20261219o"></script>
-<script src="js/admin.js?v=20261219o"></script>
+<script src="js/common.js?v=20261219q"></script>
+<script src="js/map.js?v=20261219q"></script>
+<script src="js/admin.js?v=20261219q"></script>
 </body>
 </html>

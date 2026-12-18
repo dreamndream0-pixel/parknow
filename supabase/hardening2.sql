@@ -195,3 +195,8 @@ end;
 $$;
 revoke all on function public.fugo_delete_my_empty_account() from public, anon;
 grant execute on function public.fugo_delete_my_empty_account() to authenticated;
+
+-- ───────── 繳費連結（合約建好後由管理員開放；見 migration fugo_rentals_pay_url） ─────────
+alter table public.fugo_rentals
+  add column if not exists pay_url text check (pay_url is null or (pay_url ~ '^https://[^\s<>"'']+$' and char_length(pay_url) <= 500));
+-- fugo_my_rentals() 另回傳 pay_url

@@ -149,6 +149,7 @@
   }
   ['#rt-search', '#rt-lot', '#rt-filter'].forEach((s) => $(s).addEventListener('input', renderRentals));
 
+  const PAY_URL = 'https://monthlyrental.utaggo.com.tw/?openExternalBrowser=1';   // 預設的繳費平台連結
   function openRental(r, prefill) {
     editingRental = r || null;
     const d = r || prefill || {};
@@ -166,6 +167,8 @@
     $('#rf-status').value = d.status || 'active';
     $('#rf-member').value = d.user_id || '';
     $('#rf-note').value = d.note || '';
+    $('#rf-payopen').value = d.pay_url ? '1' : '0';
+    $('#rf-payurl').value = d.pay_url || PAY_URL;
     Fugo.hideMsg($('#rt-msg'));
     $('#dlg-rental').showModal();
   }
@@ -189,7 +192,9 @@
       status: $('#rf-status').value,
       user_id: $('#rf-member').value || null,
       note: $('#rf-note').value.trim() || null,
+      pay_url: $('#rf-payopen').value === '1' ? $('#rf-payurl').value.trim() : null,
     };
+    if ($('#rf-payopen').value === '1' && !/^https:\/\/\S+$/.test(rec.pay_url || '')) return Fugo.showMsg(box, 'err', '開放繳費時，繳費連結要填 https:// 開頭的網址');
     if (!rec.lot_id) return Fugo.showMsg(box, 'err', '請選擇停車場');
     if (!rec.tenant_name || !rec.phone || !rec.plate) return Fugo.showMsg(box, 'err', '租戶姓名、電話、車牌都要填');
     if (!Number.isInteger(rec.monthly_fee) || rec.monthly_fee < 0) return Fugo.showMsg(box, 'err', '月租金請填整數金額');

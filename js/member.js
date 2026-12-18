@@ -404,7 +404,13 @@
           el('h4', null, r.lot_name || '停車場', r.space_no ? `（車位 ${r.space_no}）` : '', ' ',
             el('span', { class: 'badge ' + cls, text: label }),
             r.status === 'ended' ? el('span', { class: 'badge b-mute', text: '已結束' }) : null),
-          el('p', { text: `車牌 ${r.plate}｜月租 ${Fugo.fmtMoney(r.monthly_fee)}｜租期 ${Fugo.fmtDate(r.start_date)} ～ ${Fugo.fmtDate(r.end_date)}${r.paid_until ? '｜已繳至 ' + Fugo.fmtDate(r.paid_until) : ''}` })));
+          el('p', { text: `車牌 ${r.plate}｜月租 ${Fugo.fmtMoney(r.monthly_fee)}｜租期 ${Fugo.fmtDate(r.start_date)} ～ ${Fugo.fmtDate(r.end_date)}${r.paid_until ? '｜已繳至 ' + Fugo.fmtDate(r.paid_until) : ''}` })),
+        // 還沒繳費：合約建好前顯示「資料建立中」，後台開放後才出現繳費連結
+        r.status !== 'ended' && r.payment_status !== 'paid'
+          ? (/^https:\/\//.test(r.pay_url || '')
+            ? el('a', { class: 'btn btn-orange btn-sm', href: r.pay_url, target: '_blank', rel: 'noopener noreferrer', text: '前往繳費' })
+            : el('span', { class: 'pay-wait', text: '資料建立中…' }))
+          : null);
     }));
   }
 

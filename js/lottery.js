@@ -8,6 +8,8 @@
   const wantId = /^\d{1,9}$/.test(params.get('id') || '') ? Number(params.get('id')) : null;
   const STATUS = { registered: '已登記，等待抽籤', won: '中籤', waitlist: '備取', lost: '未中籤' };
   const TICKET = { resident: '居民票', general: '一般票' };
+  // 換掉內容；空的項目（null）直接略過，不然瀏覽器會把它印成「null」
+  const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k != null && k !== false));
   const lotNo = (id) => String(id).padStart(4, '0');
   const imgUrl = (path) => Fugo.cfg.SUPABASE_URL + '/storage/v1/object/public/fugo-lottery/' + path;
   let filter = 'open';
@@ -78,7 +80,7 @@
     const shown = all.filter((l) => phase(l) === filter)
       .sort((a, b) => (filter === 'closed' ? new Date(b.reg_end) - new Date(a.reg_end) : new Date(a.reg_end) - new Date(b.reg_end)));
     const openN = all.filter((l) => phase(l) === 'open').length;
-    root.replaceChildren(
+    fill(root, 
       el('h1', { class: 'bar-title', text: '抽籤登記' }),
       el('p', { class: 'lt-lead', text: '月租車位登記人數超過車位數時，以公開抽籤決定。請在登記期間內完成線上登記。' }),
       bar,
@@ -94,7 +96,7 @@
     document.title = l.title + '｜富格停車';
     const box = el('div', { class: 'lt-reg', id: 'lt-reg' }, note('載入中…'));
     const secs = secsOf(l);
-    root.replaceChildren(
+    fill(root, 
       el('p', { class: 'lt-crumb' }, el('a', { href: 'lottery.html', text: '抽籤登記' }), ' ／ ', l.place),
       el('h1', { class: 'bar-title', text: l.title }),
       el('p', { class: 'lt-tags' },
@@ -163,7 +165,7 @@
     const body = el('div', null, note('載入中…'));
     popup(resultOnly ? '抽籤結果' : '登記名單', body);
     const { data, error } = await Fugo.client.rpc('fugo_lottery_roster', { p_lottery: l.id });
-    if (error) return body.replaceChildren(note('讀取失敗，請稍後再試。'));
+    if (error) return fill(body, note('讀取失敗，請稍後再試。'));
     const drawn = data.some((r) => r.status !== 'registered');
     const table = (rows, withStatus) => el('div', { class: 'lt-table' }, el('table', null,
       el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '聯絡電話', '票種'].concat(withStatus ? ['結果'] : []).map((h) => el('th', { text: h })))),
@@ -175,13 +177,13 @@
         el('td', { text: TICKET[r.ticket] || r.ticket }),
         withStatus ? el('td', null, el('span', { class: 'lt-badge lt-st-' + r.status, text: STATUS[r.status] || r.status })) : null)))));
     if (!resultOnly) {
-      return body.replaceChildren(el('p', { class: 'lt-count', text: '共 ' + data.length + ' 筆登記資料' }),
+      return fill(body, el('p', { class: 'lt-count', text: '共 ' + data.length + ' 筆登記資料' }),
         data.length ? table(data, false) : note('目前還沒有人登記。'));
     }
     const order = { won: 0, waitlist: 1, lost: 2 };
     const picked = data.filter((r) => r.status === 'won' || r.status === 'waitlist').sort((x, y) => order[x.status] - order[y.status] || x.no - y.no);
-    if (!drawn && !l.result) return body.replaceChildren(note('抽籤結果尚未公布，公布後會顯示在這裡。'));
-    body.replaceChildren(
+    if (!drawn && !l.result) return fill(body, note('抽籤結果尚未公布，公布後會顯示在這裡。'));
+    fill(body, 
       l.result ? el('div', { class: 'lt-summary' }, lines(l.result)) : null,
       picked.length ? el('p', { class: 'lt-count', text: '正取 ' + picked.filter((r) => r.status === 'won').length + ' 位、備取 ' + picked.filter((r) => r.status === 'waitlist').length + ' 位' }) : null,
       picked.length ? table(picked, true) : null);
@@ -212,7 +214,7 @@
         renderReg(l, box);
         renderRoster(l);
       });
-      box.replaceChildren(
+      fill(box, 
         el('h2', { text: '您的登記' }),
         el('dl', { class: 'lt-mine' },
           el('dt', { text: '籤號' }), el('dd', { text: lotNo(entry.no) + '號' }),
@@ -228,15 +230,15 @@
           cancel) : null);
       return;
     }
-    if (p === 'soon') return box.replaceChildren(el('h2', { text: '線上登記' }), note('尚未開始登記，請於 ' + fmt(l.reg_start) + ' 之後再來。'));
-    if (p === 'closed') return box.replaceChildren(el('h2', { text: '線上登記' }), note('登記已截止。' + (l.result ? '抽籤結果請見下方。' : '抽籤結果公布後會顯示在本頁。')));
+    if (p === 'soon') return fill(box, el('h2', { text: '線上登記' }), note('尚未開始登記，請於 ' + fmt(l.reg_start) + ' 之後再來。'));
+    if (p === 'closed') return fill(box, el('h2', { text: '線上登記' }), note('登記已截止。' + (l.result ? '抽籤結果請見下方。' : '抽籤結果公布後會顯示在本頁。')));
     if (!session) {
-      return box.replaceChildren(el('h2', { text: '線上登記' }), note('登記需要先登入會員。'),
+      return fill(box, el('h2', { text: '線上登記' }), note('登記需要先登入會員。'),
         el('a', { class: 'btn btn-orange', href: 'login.html?next=lottery&id=' + l.id, text: '登入後登記' }));
     }
     const profile = await Fugo.getProfile(session.user.id).catch(() => null);
     if (!profile || !profile.full_name || !profile.phone) {
-      return box.replaceChildren(el('h2', { text: '線上登記' }), note('登記前請先到會員中心填寫姓名與手機，方便中籤時聯絡您。'),
+      return fill(box, el('h2', { text: '線上登記' }), note('登記前請先到會員中心填寫姓名與手機，方便中籤時聯絡您。'),
         el('a', { class: 'btn btn-orange', href: 'member.html', text: '前往會員中心' }));
     }
 
@@ -317,22 +319,22 @@
       renderReg(l, box);
       renderRoster(l);
     });
-    box.replaceChildren(el('h2', { text: '線上登記' }), form);
+    fill(box, el('h2', { text: '線上登記' }), form);
   }
 
   async function init() {
-    if (!Fugo.ready) return root.replaceChildren(note('系統設定尚未完成，暫時無法顯示抽籤活動。', 'lt-empty'));
+    if (!Fugo.ready) return fill(root, note('系統設定尚未完成，暫時無法顯示抽籤活動。', 'lt-empty'));
     const [res, cnt] = await Promise.all([
       // 管理員登入時資料庫也會回傳已下架的活動，前台一律只顯示已發布的
       Fugo.client.from('fugo_lotteries').select('*').eq('published', true).order('reg_end', { ascending: false }),
       Fugo.client.rpc('fugo_lottery_counts'),
     ]);
-    if (res.error) return root.replaceChildren(note('讀取失敗，請稍後再試。', 'lt-empty'));
+    if (res.error) return fill(root, note('讀取失敗，請稍後再試。', 'lt-empty'));
     const counts = {};
     (cnt.data || []).forEach((c) => { counts[c.lottery_id] = c.entries; });
     if (wantId !== null) {
       const l = res.data.find((x) => x.id === wantId);
-      if (!l) return root.replaceChildren(note('找不到這場抽籤活動，可能已經下架。', 'lt-empty'), el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
+      if (!l) return fill(root, note('找不到這場抽籤活動，可能已經下架。', 'lt-empty'), el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
       return renderDetail(l, counts[l.id]);
     }
     if (!res.data.some((l) => phase(l) === 'open')) filter = res.data.some((l) => phase(l) === 'soon') ? 'soon' : 'open';
