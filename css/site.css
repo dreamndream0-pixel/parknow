@@ -787,3 +787,11 @@ body.pub > .ph,body.pub > .pf{flex:none}
   .ph-nav a{padding:10px 9px;font-size:15px}
   .ph-nav a::after{left:9px;right:9px}
 }
+
+/* 抽籤頁：個資告知懸浮視窗 */
+.lt-dlg{max-width:560px}
+.lt-dlg::backdrop{background:rgba(13,27,51,.62)}
+.lt-dlg .dlg-body{max-height:62vh}
+.lt-dlg .lt-privacy{max-height:none;overflow:visible}
+.lt-dlg .lt-agree{margin:0;padding:12px 14px;border:1.5px solid var(--o);border-radius:10px;background:var(--o-soft);font-weight:700}
+.lt-dlg .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}

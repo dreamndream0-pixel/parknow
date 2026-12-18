@@ -190,18 +190,6 @@
         el('a', { class: 'btn btn-orange', href: 'member.html', text: '前往會員中心' }));
     }
 
-    if (!box._consent) {
-      const yes = el('button', { type: 'button', class: 'btn btn-orange', text: '同意，開始登記' });
-      const no = el('button', { type: 'button', class: 'btn btn-line', text: '不同意' });
-      yes.addEventListener('click', () => { box._consent = true; renderReg(l, box); });
-      no.addEventListener('click', () => box.replaceChildren(el('h2', { text: '線上登記' }), note('您未同意個資告知事項，無法線上登記。如需協助請聯絡客服。'),
-        el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '重新閱讀', onclick: () => renderReg(l, box) })));
-      return box.replaceChildren(el('h2', { text: '個資告知事項' }),
-        note('登記前請先閱讀以下說明，同意後才能填寫登記資料。'),
-        el('ol', { class: 'lt-privacy' }, PRIVACY.map(([t, d]) => el('li', null, el('strong', { text: t }), el('span', { text: d })))),
-        el('div', { class: 'lt-consent' }, yes, no));
-    }
-
     const types = ticketsOf(l);
     const ticketField = types.length > 1
       ? el('div', { class: 'field' }, el('span', { class: 'lt-label' }, '票種 ', el('span', { class: 'req', text: '*' })),
@@ -254,5 +242,34 @@
     if (!res.data.some((l) => phase(l) === 'open')) filter = res.data.some((l) => phase(l) === 'soon') ? 'soon' : 'open';
     renderList(res.data, counts);
   }
-  init();
+  // 個資告知：懸浮視窗，勾選同意後才能進入抽籤頁面（同一個瀏覽分頁只需同意一次）
+  function askConsent() {
+    let ok = false;
+    try { ok = sessionStorage.getItem('fugoLotteryConsent') === '1'; } catch (e) { /* 忽略 */ }
+    if (ok) return init();
+    const agree = el('input', { type: 'checkbox', id: 'pv-agree' });
+    const yes = el('button', { type: 'button', class: 'btn btn-orange', text: '同意並進入', disabled: true });
+    const no = el('button', { type: 'button', class: 'btn btn-line', text: '不同意' });
+    const dlg = el('dialog', { class: 'lt-dlg', 'aria-labelledby': 'pv-title' },
+      el('div', { class: 'dlg-head', id: 'pv-title', text: '個資告知事項' }),
+      el('div', { class: 'dlg-body' },
+        el('p', { class: 'lt-note', text: '富格停車辦理月租抽籤登記時會使用您的個人資料，依個人資料保護法第 8 條告知以下事項：' }),
+        el('ol', { class: 'lt-privacy' }, PRIVACY.map(([t, d]) => el('li', null, el('strong', { text: t }), el('span', { text: d })))),
+        el('label', { class: 'lt-agree' }, agree, el('span', { text: '我已閱讀並同意上述個資告知事項。' }))),
+      el('div', { class: 'dlg-foot' }, no, yes));
+    agree.addEventListener('change', () => { yes.disabled = !agree.checked; });
+    dlg.addEventListener('cancel', (e) => e.preventDefault());   // 不能用 Esc 略過
+    no.addEventListener('click', () => { location.href = 'index.html'; });
+    yes.addEventListener('click', () => {
+      if (!agree.checked) return;
+      try { sessionStorage.setItem('fugoLotteryConsent', '1'); } catch (e) { /* 忽略 */ }
+      dlg.close();
+      dlg.remove();
+      init();
+    });
+    root.replaceChildren(el('h1', { class: 'bar-title', text: '抽籤登記' }), note('請先閱讀並同意個資告知事項。'));
+    document.body.append(dlg);
+    dlg.showModal();
+  }
+  askConsent();
 })();
