@@ -777,3 +777,13 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-radio label{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
 .lt-radio input{width:18px;height:18px}
 @media (max-width:600px){.lt-table table{font-size:13px}.lt-table th,.lt-table td{padding:9px 10px}}
+
+/* 電腦版也顯示漢堡選單，功能和手機一致 */
+.ph-menu{display:flex;flex:0 0 auto}
+.ph .wrap .ph-nav{margin-left:auto}
+.ph-dd-menu{left:auto;right:auto}
+.ph-dd:last-of-type .ph-dd-menu{right:0}
+@media (max-width:1280px){
+  .ph-nav a{padding:10px 9px;font-size:15px}
+  .ph-nav a::after{left:9px;right:9px}
+}

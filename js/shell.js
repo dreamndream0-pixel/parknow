@@ -158,20 +158,25 @@
     closeSheet();
   });
 
-  // ── 電腦版主選單：「月租服務」改成下拉選單 ──
-  const navMonthly = document.querySelector('.ph-nav a[href="monthly.html"]');
-  if (navMonthly) {
+  // ── 電腦版主選單：和手機選單一樣的子項目，做成下拉選單 ──
+  function navDropdown(href, items, current) {
+    const top = document.querySelector('.ph-nav a[href="' + href + '"]');
+    if (!top) return;
     const dd = el('span', { class: 'ph-dd' });
-    const menu = el('span', { class: 'ph-dd-menu' },
-      el('a', { href: 'lottery.html', text: '抽籤登記' }),
-      el('a', { href: 'login.html?next=apply', text: '月租申請' }),
-      el('a', { href: 'login.html?next=apps', text: '進度查詢' }),
-      el('a', { href: 'monthly.html', text: '申請流程' }));
-    navMonthly.replaceWith(dd);
-    navMonthly.setAttribute('aria-haspopup', 'true');
-    if (page === 'monthly') navMonthly.setAttribute('aria-current', 'page');
-    dd.append(navMonthly, menu);
+    const menu = el('span', { class: 'ph-dd-menu' }, items.map(([label, to]) => {
+      if (typeof to === 'string') return el('a', { href: to, text: label });
+      const a = el('a', { href: '#', text: label });
+      a.addEventListener('click', (e) => { e.preventDefault(); a.blur(); to(); });
+      return a;
+    }));
+    top.replaceWith(dd);
+    top.setAttribute('aria-haspopup', 'true');
+    if (current) top.setAttribute('aria-current', 'page');
+    dd.append(top, menu);
   }
+  navDropdown('lots.html', [['地圖找車位', page === 'find' ? '#find' : 'index.html#find'], ['據點列表', 'lots.html']]);
+  navDropdown('monthly.html', [['抽籤登記', 'lottery.html'], ['月租申請', 'login.html?next=apply'], ['進度查詢', 'login.html?next=apps'], ['申請流程', 'monthly.html']], page === 'monthly');
+  navDropdown('contact.html', [['聯絡我們', 'contact.html'], ['線上客服', openSheet]]);
 
   // ── 手機底部列 ──
   const tab = (key, icon, label, href) => el('a', { class: 'tab' + (page === key ? ' on' : ''), href, 'aria-current': page === key ? 'page' : null },
