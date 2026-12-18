@@ -245,18 +245,16 @@
       const cb = el('input', { type: 'checkbox', id, disabled: true });
       const panel = el('div', { class: 'lt-read-body hidden' }, content);
       const btn = el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '點此閱讀', 'aria-expanded': 'false' });
-      const hint = el('span', { class: 'lt-read-hint', text: '請先閱讀' });
       btn.addEventListener('click', () => {
         const open = panel.classList.toggle('hidden') === false;
         btn.textContent = open ? '收起' : '再看一次';
         btn.setAttribute('aria-expanded', String(open));
-        if (open && cb.disabled) { cb.disabled = false; hint.textContent = ''; }
+        if (open && cb.disabled) cb.disabled = false;
       });
       cb.addEventListener('change', sync);
       return { cb, node: el('div', { class: 'lt-read' },
-        el('div', { class: 'lt-read-head' }, el('strong', { text: title }), hint, btn),
-        panel,
-        el('label', { class: 'lt-agree' }, cb, el('span', { text: label }))) };
+        el('div', { class: 'lt-read-head' }, el('label', { class: 'lt-agree', title: '請先點「點此閱讀」' }, cb, el('span', { text: label })), btn),
+        panel) };
     };
     const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記', disabled: true });
     function sync() { send.disabled = !(rd1.cb.checked && rd2.cb.checked); }

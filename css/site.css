@@ -843,3 +843,11 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-read + .lt-msg,.lt-read + .msg{margin-top:12px}
 .lt-pop .lt-reg form .lt-actions{margin-top:16px}
 .lt-actions .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* 閱讀區塊收成一排：勾選文字＋閱讀按鈕 */
+.lt-read{margin:10px 0 0;padding:6px 8px 6px 12px}
+.lt-read-head{gap:8px}
+.lt-pop .lt-reg form .lt-read .lt-agree{flex:1 1 auto;min-width:0;margin:0;align-items:center;font-size:14.5px;line-height:1.5}
+.lt-read .lt-agree input{margin-top:0}
+.lt-read-head .btn{flex:0 0 auto;margin-left:auto;min-height:0;padding:5px 12px;font-size:13.5px;white-space:nowrap}
+.lt-read-body{margin:8px 0 4px}
