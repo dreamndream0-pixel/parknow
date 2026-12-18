@@ -237,12 +237,14 @@
     const plate = el('div', { class: 'lt-plate' }, p1, el('span', { 'aria-hidden': 'true', text: '-' }), p2);
     const agree = el('input', { type: 'checkbox', id: 'lt-agree' });
     const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記' });
+    // 取消和送出放在一起（視窗底部原本的「關閉」在有表單時隱藏）
+    const cancelBtn = el('button', { type: 'button', class: 'btn btn-line', text: '取消', onclick: () => { const d = box.closest('dialog'); if (d) d.close(); } });
     const form = el('form', { novalidate: true },
       el('p', { class: 'lt-who', text: '登記人：' + profile.full_name + '（' + profile.phone + '）' }),
       ticketField,
       el('div', { class: 'field' }, el('label', { for: 'lt-plate' }, l.car_type + '車牌 ', el('span', { class: 'req', text: '*' })), plate),
       el('label', { class: 'lt-agree' }, agree, el('span', { text: '我已閱讀本活動說明，確認登記資料正確；每人每場限登記一次。' })),
-      msg, send);
+      msg, el('div', { class: 'lt-actions' }, cancelBtn, send));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const v = clean(p1.value) + '-' + clean(p2.value);

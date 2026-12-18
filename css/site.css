@@ -821,3 +821,8 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-pop .lt-plate{max-width:420px}
 .lt-pop .lt-reg form .btn[type=submit]{min-width:160px}
 @media (max-width:600px){.lt-pop .lt-reg form .btn[type=submit]{width:100%}}
+
+/* 登記視窗：取消和送出登記並排，隱藏底部的關閉 */
+.lt-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.lt-pop:has(.lt-actions) .dlg-foot{display:none}
+@media (max-width:600px){.lt-actions .btn{flex:1 1 0}.lt-pop .lt-reg form .lt-actions .btn[type=submit]{width:auto}}
