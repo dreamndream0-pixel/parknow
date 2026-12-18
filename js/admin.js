@@ -596,6 +596,9 @@
     [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result'], ['rules', 'rules']]
       .forEach(([id, col]) => { $('#yf-' + id).value = l ? l[col] || '' : ''; });
     $('#yf-pub').value = !l || l.published ? '1' : '0';
+    $('#yf-rstart').value = l ? l.rent_start || '' : '';
+    $('#yf-rend').value = l ? l.rent_end || '' : '';
+    $('#yf-rfee').value = l && l.rent_fee != null ? l.rent_fee : '';
     $('#yf-img').value = '';
     imgPath = l ? l.resident_image || null : null;
     showImg(imgPath ? imgUrl(imgPath) : '');
@@ -642,12 +645,14 @@
       reg_end: fromLocalInput($('#yf-end').value),
       summary: txt('summary'), reg_place: txt('regplace'), draw_info: txt('draw'), discount: txt('discount'),
       fee: txt('fee'), contact: txt('contact'), result: txt('result'), rules: txt('rules'),
+      rent_start: $('#yf-rstart').value || null, rent_end: $('#yf-rend').value || null, rent_fee: num('rfee'),
       published: $('#yf-pub').value === '1',
       updated_at: new Date().toISOString(),
     };
     if (!rec.title) return Fugo.showMsg(box, 'err', '請填標題');
     if (!rec.place) return Fugo.showMsg(box, 'err', '請填地點名稱');
     if (!rec.reg_start || !rec.reg_end) return Fugo.showMsg(box, 'err', '請選登記開始與截止時間');
+    if (rec.rent_start && rec.rent_end && rec.rent_end < rec.rent_start) return Fugo.showMsg(box, 'err', '月租結束日不能早於起始日');
     if (new Date(rec.reg_end) <= new Date(rec.reg_start)) return Fugo.showMsg(box, 'err', '登記截止時間要晚於開始時間');
     if ([qres, qgen].some((q) => q !== null && !(Number.isInteger(q) && q >= 0 && q <= 9999))) return Fugo.showMsg(box, 'err', '名額請填 0～9999 的整數');
     // 有選新圖就先上傳
@@ -693,7 +698,9 @@
       sel.addEventListener('change', async () => {
         const { error } = await db().from('fugo_lottery_entries').update({ status: sel.value }).eq('id', en.id);
         if (error) { sel.value = en.status; return Fugo.showMsg($('#le-msg'), 'err', Fugo.errText(error)); }
+        const was = en.status;
         en.status = sel.value;
+        if (en.status === 'won' || was === 'won') loadRentals().catch(() => {});   // 中籤會自動建立／收回月租資料
         Fugo.toast('已更新：' + (m.full_name || en.plate) + ' → ' + ENTRY_STATUS[en.status]);
       });
       return el('tr', null,

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261219l">
+<link rel="stylesheet" href="css/style.css?v=20261219n">
 </head>
 <body data-no-line>
 <header class="topbar">
@@ -306,6 +306,12 @@
       <div class="field"><label for="yf-draw">抽籤日期</label><textarea id="yf-draw" rows="2" maxlength="500" placeholder="例：抽籤日期：12月11日（五）&#10;抽籤公告：12月14日（一）"></textarea></div>
       <div class="field"><label for="yf-discount">票種與資格</label><textarea id="yf-discount" rows="3" maxlength="1000" placeholder="例：居民票：設籍○○里，簽約時出示身分證與行照&#10;一般票：登記人為行照車主"></textarea></div>
       <div class="field"><label for="yf-fee">月租費率</label><textarea id="yf-fee" rows="2" maxlength="500" placeholder="例：汽車月租 2,000 元／月"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label for="yf-rstart">月租起始日</label><input id="yf-rstart" type="date"></div>
+        <div class="field"><label for="yf-rend">月租結束日</label><input id="yf-rend" type="date"></div>
+        <div class="field"><label for="yf-rfee">月租金（元／月）</label><input id="yf-rfee" type="number" min="0" max="1000000" step="1" placeholder="例：1800"></div>
+      </div>
+      <div class="hint">在登記名單把某人標成「中籤」時，系統會用這三欄和上面選的停車場，自動幫他建立一筆未繳費的月租資料（會員在「我的月租車位」看得到）。月租起訖日沒填就不能標記中籤。</div>
       <div class="field"><label for="yf-img">居民票範圍圖（選填）</label>
         <input id="yf-img" type="file" accept="image/jpeg,image/png,image/webp">
         <div class="hint">可上傳居民票的登記範圍圖或公告圖（JPG、PNG、WebP，5MB 以內），會顯示在活動頁的「票種與資格」。</div>
@@ -382,10 +388,10 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261219l"></script>
+<script src="js/config.js?v=20261219n"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261219l"></script>
-<script src="js/map.js?v=20261219l"></script>
-<script src="js/admin.js?v=20261219l"></script>
+<script src="js/common.js?v=20261219n"></script>
+<script src="js/map.js?v=20261219n"></script>
+<script src="js/admin.js?v=20261219n"></script>
 </body>
 </html>

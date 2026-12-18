@@ -863,3 +863,11 @@ body.pub > .ph,body.pub > .pf{flex:none}
 
 .lt-pop .lt-reg > .lt-actions{margin-top:16px}
 .lt-actions .lt-danger{color:#b91c1c;border-color:#f1b5b5}
+
+/* 居民票範圍圖：小縮圖，點了才放大 */
+.lt-thumb{display:block;padding:0;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:zoom-in;width:200px;max-width:60%}
+.lt-thumb img,.lt-fig .lt-thumb img{display:block;width:100%;height:auto;border:none;border-radius:0}
+.lt-thumb:hover{border-color:var(--blue)}
+.lt-imgdlg{max-width:min(1100px,96vw);width:96vw}
+.lt-imgdlg .dlg-body{max-height:74vh;padding:10px;overflow:auto;text-align:center}
+.lt-imgdlg .dlg-body img{max-width:100%;height:auto;border-radius:6px}

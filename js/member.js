@@ -233,8 +233,10 @@
   });
 
   // ── 分頁：會員中心／申請月租車位／我的申請／我的月租車位 ──
-  const TABS = ['home', 'apply', 'apps', 'rentals', 'lottery'];
+  const TABS = ['home', 'apply', 'lottery', 'rentals'];
   function setTab(name) {
+    const toApps = name === 'apps';   // 「我的申請」和申請表單在同一頁
+    if (toApps) name = 'apply';
     if (!TABS.includes(name)) name = 'home';
     document.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== name));
     document.querySelectorAll('#member-tabs [data-tab]').forEach((b) => {
@@ -243,13 +245,14 @@
       b.setAttribute('aria-selected', String(on));
       if (on && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
+    if (toApps && $('#apps')) $('#apps').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   document.querySelectorAll('#member-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');
     if ($('#member-tabs')) $('#member-tabs').classList.remove('hidden');
-    setTab(location.hash === '#apply' ? 'apply' : location.hash === '#apps' ? 'apps' : location.hash === '#lottery' ? 'lottery' : 'home');
+    setTab(['#apply', '#apps', '#lottery', '#rentals'].includes(location.hash) ? location.hash.slice(1) : 'home');
     initLineBind();
     await Promise.all([loadLots(), loadApps(), loadRentals(), loadLottery()]);
   }

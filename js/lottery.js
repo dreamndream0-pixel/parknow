@@ -120,11 +120,25 @@
       ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
       ['登記方式', lines(l.reg_place)],
       ['抽籤日期', lines(l.draw_info)],
-      ['票種與資格', lines(l.discount).concat(l.resident_image ? [el('figure', { class: 'lt-fig' }, el('a', { href: imgUrl(l.resident_image), target: '_blank', rel: 'noopener' }, el('img', { src: imgUrl(l.resident_image), alt: '居民票登記範圍圖', loading: 'lazy' })), el('figcaption', { text: '居民票登記範圍圖（點圖可放大）' }))] : [])],
+      ['票種與資格', lines(l.discount).concat(l.resident_image ? [el('figure', { class: 'lt-fig' }, el('button', { type: 'button', class: 'lt-thumb', 'aria-label': '放大居民票登記範圍圖', onclick: () => showImage(imgUrl(l.resident_image), '居民票登記範圍圖') }, el('img', { src: imgUrl(l.resident_image), alt: '居民票登記範圍圖', loading: 'lazy' })), el('figcaption', { text: '居民票登記範圍圖（點圖放大）' }))] : [])],
       ['月租費率', lines(l.fee)],
       ['抽籤規則與注意事項', lines(l.rules)],
       ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
     ].filter((s) => s[1].length);
+  }
+
+  // 圖片放大視窗（可以疊在其他視窗上面）
+  function showImage(src, title) {
+    const close = el('button', { type: 'button', class: 'btn btn-line', text: '關閉' });
+    const dlg = el('dialog', { class: 'lt-dlg lt-imgdlg' },
+      el('div', { class: 'dlg-head', text: title }),
+      el('div', { class: 'dlg-body' }, el('img', { src, alt: title })),
+      el('div', { class: 'dlg-foot' }, close));
+    close.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
   }
 
   // 懸浮視窗（點背景或按關閉就收起）

@@ -201,3 +201,8 @@ drop trigger if exists fugo_lottery_entry_no on public.fugo_lottery_entries;
 create trigger fugo_lottery_entry_no before insert on public.fugo_lottery_entries
   for each row execute function public.fugo_lottery_entry_no();
 -- fugo_lottery_roster 另回傳 no 欄位並依 no 排序（見資料庫 migration fugo_lottery_entry_no）
+
+-- ───────── 中籤自動建立月租資料 ─────────
+-- fugo_lotteries 加 rent_start / rent_end / rent_fee；fugo_rentals 加 lottery_entry_id。
+-- 登記標成「中籤」→ 自動建立一筆未繳費月租；改回非中籤 → 還沒繳費的那筆自動收回。
+-- 完整內容見資料庫 migration fugo_lottery_won_to_rental。
