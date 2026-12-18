@@ -513,6 +513,8 @@
 
   // ── 抽籤活動 ──
   const ENTRY_STATUS = { registered: '已登記', won: '中籤', waitlist: '備取', lost: '未中籤' };
+  const TICKET = { resident: '居民票', general: '一般票' };
+  const lotNo = (id) => String(id).padStart(4, '0');
   let lotteries = [], lotteryCounts = {}, editingLottery = null, entriesOf = null, entries = [];
   // 後台輸入的時間一律當作台灣時間
   const toLocalInput = (iso) => {
@@ -567,12 +569,13 @@
     $('#yf-head').value = l ? l.title : '';
     $('#yf-type').value = l ? l.car_type : '汽車';
     $('#yf-place').value = l ? l.place : '';
-    $('#yf-quota').value = l && l.quota ? l.quota : '';
+    $('#yf-qres').value = l && l.quota_resident !== null ? l.quota_resident : '';
+    $('#yf-qgen').value = l && l.quota_general !== null ? l.quota_general : (l && l.quota ? l.quota : '');
     $('#yf-city').value = l ? l.city || '' : '';
     $('#yf-district').value = l ? l.district || '' : '';
     $('#yf-start').value = l ? toLocalInput(l.reg_start) : '';
     $('#yf-end').value = l ? toLocalInput(l.reg_end) : '';
-    [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result']]
+    [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result'], ['rules', 'rules']]
       .forEach(([id, col]) => { $('#yf-' + id).value = l ? l[col] || '' : ''; });
     $('#yf-pub').value = !l || l.published ? '1' : '0';
     $('#yf-del').classList.toggle('hidden', !l);
@@ -604,18 +607,20 @@
     e.preventDefault();
     const box = $('#yf-msg');
     const txt = (id) => $('#yf-' + id).value.replace(/\r/g, '').trim() || null;
-    const quota = $('#yf-quota').value.trim();
+    const num = (id) => { const v = $('#yf-' + id).value.trim(); return v === '' ? null : Number(v); };
+    const qres = num('qres'), qgen = num('qgen');
     const rec = {
       title: $('#yf-head').value.trim(),
       lot_id: $('#yf-lot').value ? Number($('#yf-lot').value) : null,
       car_type: $('#yf-type').value,
       place: $('#yf-place').value.trim(),
-      quota: quota ? Number(quota) : null,
+      quota_resident: qres, quota_general: qgen,
+      quota: (qres || 0) + (qgen || 0) || null,
       city: txt('city'), district: txt('district'),
       reg_start: fromLocalInput($('#yf-start').value),
       reg_end: fromLocalInput($('#yf-end').value),
       summary: txt('summary'), reg_place: txt('regplace'), draw_info: txt('draw'), discount: txt('discount'),
-      fee: txt('fee'), contact: txt('contact'), result: txt('result'),
+      fee: txt('fee'), contact: txt('contact'), result: txt('result'), rules: txt('rules'),
       published: $('#yf-pub').value === '1',
       updated_at: new Date().toISOString(),
     };
@@ -623,7 +628,7 @@
     if (!rec.place) return Fugo.showMsg(box, 'err', '請填地點名稱');
     if (!rec.reg_start || !rec.reg_end) return Fugo.showMsg(box, 'err', '請選登記開始與截止時間');
     if (new Date(rec.reg_end) <= new Date(rec.reg_start)) return Fugo.showMsg(box, 'err', '登記截止時間要晚於開始時間');
-    if (rec.quota !== null && !(Number.isInteger(rec.quota) && rec.quota >= 1 && rec.quota <= 9999)) return Fugo.showMsg(box, 'err', '名額請填 1～9999 的整數');
+    if ([qres, qgen].some((q) => q !== null && !(Number.isInteger(q) && q >= 0 && q <= 9999))) return Fugo.showMsg(box, 'err', '名額請填 0～9999 的整數');
     const q = editingLottery ? db().from('fugo_lotteries').update(rec).eq('id', editingLottery.id) : db().from('fugo_lotteries').insert(rec);
     const { error } = await q;
     if (error) return Fugo.showMsg(box, 'err', Fugo.errText(error));
@@ -636,7 +641,7 @@
     entriesOf = l;
     $('#le-title').textContent = '登記名單｜' + l.title;
     Fugo.hideMsg($('#le-msg'));
-    $('#le-body').replaceChildren(el('tr', null, el('td', { colspan: 6, class: 'empty', text: '載入中…' })));
+    $('#le-body').replaceChildren(el('tr', null, el('td', { colspan: 7, class: 'empty', text: '載入中…' })));
     $('#dlg-entries').showModal();
     try {
       entries = await fetchAll(() => db().from('fugo_lottery_entries').select('*').eq('lottery_id', l.id).order('id'));
@@ -648,7 +653,7 @@
   }
   function renderEntries() {
     const body = $('#le-body');
-    if (!entries.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 6, class: 'empty', text: '還沒有人登記' })));
+    if (!entries.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 7, class: 'empty', text: '還沒有人登記' })));
     body.replaceChildren(...entries.map((en) => {
       const m = memberById(en.user_id) || {};
       const sel = el('select', { 'aria-label': '結果' }, Object.entries(ENTRY_STATUS).map(([k, v]) => el('option', { value: k, text: v })));
@@ -660,7 +665,8 @@
         Fugo.toast('已更新：' + (m.full_name || en.plate) + ' → ' + ENTRY_STATUS[en.status]);
       });
       return el('tr', null,
-        el('td', { text: String(en.id) }),
+        el('td', { text: lotNo(en.id) }),
+        el('td', { text: TICKET[en.ticket] || en.ticket }),
         el('td', { text: m.full_name || '—' }),
         el('td', { text: m.phone || '—' }),
         el('td', { text: en.plate }),
@@ -671,10 +677,10 @@
   $('#le-close').addEventListener('click', () => { $('#dlg-entries').close(); loadLotteries(); });
   $('#le-export').addEventListener('click', () => {
     if (!entriesOf) return;
-    download(`抽籤登記名單_${entriesOf.place}_${Fugo.today()}.csv`, ['編號', '姓名', '手機', 'Email', '車牌', '登記時間', '結果'],
+    download(`抽籤登記名單_${entriesOf.place}_${Fugo.today()}.csv`, ['籤號', '票種', '姓名', '手機', 'Email', '車牌', '登記時間', '結果'],
       entries.map((en) => {
         const m = memberById(en.user_id) || {};
-        return [en.id, m.full_name, m.phone, m.email, en.plate, twTime(en.created_at), ENTRY_STATUS[en.status] || en.status];
+        return [lotNo(en.id), TICKET[en.ticket] || en.ticket, m.full_name, m.phone, m.email, en.plate, twTime(en.created_at), ENTRY_STATUS[en.status] || en.status];
       }));
   });
 

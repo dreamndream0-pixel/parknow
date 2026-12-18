@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261218d">
+<link rel="stylesheet" href="css/style.css?v=20261218e">
 </head>
 <body data-no-line>
 <header class="topbar">
@@ -294,7 +294,8 @@
         <div class="field"><label for="yf-lot">停車場（選填）</label><select id="yf-lot"></select><div class="hint">選了會自動帶入地點，前台也會出現「查看停車場位置」</div></div>
         <div class="field"><label for="yf-type">車種 <span class="req">*</span></label><select id="yf-type"><option value="汽車">汽車</option><option value="機車">機車</option></select></div>
         <div class="field"><label for="yf-place">地點名稱 <span class="req">*</span></label><input id="yf-place" maxlength="40" placeholder="例：潭子區公所共享停車場"></div>
-        <div class="field"><label for="yf-quota">名額（選填）</label><input id="yf-quota" type="number" min="1" max="9999" step="1"></div>
+        <div class="field"><label for="yf-qres">居民票名額</label><input id="yf-qres" type="number" min="0" max="9999" step="1"></div>
+        <div class="field"><label for="yf-qgen">一般票名額</label><input id="yf-qgen" type="number" min="0" max="9999" step="1"><div class="hint">沒有居民票就把居民票名額留空或填 0</div></div>
         <div class="field"><label for="yf-city">縣市</label><input id="yf-city" maxlength="10" placeholder="例：台中市"></div>
         <div class="field"><label for="yf-district">行政區</label><input id="yf-district" maxlength="10" placeholder="例：潭子區"></div>
         <div class="field"><label for="yf-start">登記開始 <span class="req">*</span></label><input id="yf-start" type="datetime-local"></div>
@@ -303,8 +304,9 @@
       <div class="field"><label for="yf-summary">活動說明</label><textarea id="yf-summary" rows="3" maxlength="1000"></textarea></div>
       <div class="field"><label for="yf-regplace">登記方式</label><textarea id="yf-regplace" rows="2" maxlength="500" placeholder="例：請於登記期間在本頁線上登記"></textarea></div>
       <div class="field"><label for="yf-draw">抽籤日期</label><textarea id="yf-draw" rows="2" maxlength="500" placeholder="例：抽籤日期：12月11日（五）&#10;抽籤公告：12月14日（一）"></textarea></div>
-      <div class="field"><label for="yf-discount">優惠標準</label><textarea id="yf-discount" rows="2" maxlength="1000"></textarea></div>
+      <div class="field"><label for="yf-discount">票種與資格</label><textarea id="yf-discount" rows="3" maxlength="1000" placeholder="例：居民票：設籍○○里，簽約時出示身分證與行照&#10;一般票：登記人為行照車主"></textarea></div>
       <div class="field"><label for="yf-fee">月租費率</label><textarea id="yf-fee" rows="2" maxlength="500" placeholder="例：汽車月租 2,000 元／月"></textarea></div>
+      <div class="field"><label for="yf-rules">抽籤規則與注意事項</label><textarea id="yf-rules" rows="6" maxlength="4000"></textarea></div>
       <div class="field"><label for="yf-contact">地點與聯絡訊息</label><textarea id="yf-contact" rows="2" maxlength="500"></textarea></div>
       <div class="field"><label for="yf-result">抽籤結果</label><textarea id="yf-result" rows="4" maxlength="5000"></textarea><div class="hint">抽籤後再填，填了前台就會顯示。沒填的欄位前台不會出現。每按一次 Enter 換一段。</div></div>
       <div class="field"><label for="yf-pub">狀態</label>
@@ -325,7 +327,7 @@
     <div id="le-msg" class="msg hidden" role="alert"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>編號</th><th>姓名</th><th>手機</th><th>車牌</th><th>登記時間</th><th>結果</th></tr></thead>
+        <thead><tr><th>籤號</th><th>票種</th><th>姓名</th><th>手機</th><th>車牌</th><th>登記時間</th><th>結果</th></tr></thead>
         <tbody id="le-body"></tbody>
       </table>
     </div>
@@ -376,10 +378,10 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261218d"></script>
+<script src="js/config.js?v=20261218e"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261218d"></script>
-<script src="js/map.js?v=20261218d"></script>
-<script src="js/admin.js?v=20261218d"></script>
+<script src="js/common.js?v=20261218e"></script>
+<script src="js/map.js?v=20261218e"></script>
+<script src="js/admin.js?v=20261218e"></script>
 </body>
 </html>

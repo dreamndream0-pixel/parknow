@@ -125,3 +125,37 @@ as $$
 $$;
 revoke all on function public.fugo_lottery_counts() from public;
 grant execute on function public.fugo_lottery_counts() to anon, authenticated;
+
+-- ───────── 票種（居民票／一般票）、抽籤規則、公開遮罩名單 ─────────
+alter table public.fugo_lotteries
+  add column if not exists quota_resident int check (quota_resident is null or quota_resident between 0 and 9999),
+  add column if not exists quota_general int check (quota_general is null or quota_general between 0 and 9999),
+  add column if not exists rules text check (rules is null or char_length(rules) <= 4000);
+
+alter table public.fugo_lottery_entries
+  add column if not exists ticket text not null default 'general' check (ticket in ('resident','general')),
+  add column if not exists consent_at timestamptz not null default now();
+
+-- 公開登記名單：只回傳遮罩後的資料（姓名中間字、手機中間四碼、車牌只留前後 2 碼）
+create or replace function public.fugo_lottery_roster(p_lottery bigint)
+returns table (id bigint, name_masked text, plate_masked text, phone_masked text, ticket text, status text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id,
+         case when char_length(p.full_name) <= 1 then coalesce(p.full_name, '')
+              when char_length(p.full_name) = 2 then left(p.full_name, 1) || '〇'
+              else left(p.full_name, 1) || repeat('〇', char_length(p.full_name) - 2) || right(p.full_name, 1) end,
+         left(replace(e.plate, '-', ''), 2) || '***' || right(replace(e.plate, '-', ''), 2),
+         case when p.phone is null then '' else left(p.phone, 3) || '****' || right(p.phone, 3) end,
+         e.ticket, e.status
+  from public.fugo_lottery_entries e
+  join public.fugo_lotteries l on l.id = e.lottery_id and l.published
+  left join public.fugo_profiles p on p.id = e.user_id
+  where e.lottery_id = p_lottery
+  order by e.id;
+$$;
+revoke all on function public.fugo_lottery_roster(bigint) from public;
+grant execute on function public.fugo_lottery_roster(bigint) to anon, authenticated;

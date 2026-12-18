@@ -7,7 +7,27 @@
   const params = new URLSearchParams(location.search);
   const wantId = /^\d{1,9}$/.test(params.get('id') || '') ? Number(params.get('id')) : null;
   const STATUS = { registered: '已登記，等待抽籤', won: '中籤', waitlist: '備取', lost: '未中籤' };
+  const TICKET = { resident: '居民票', general: '一般票' };
+  const lotNo = (id) => String(id).padStart(4, '0');
   let filter = 'open';
+  const quotaText = (l) => {
+    const parts = [];
+    if (l.quota_resident) parts.push('居民票 ' + l.quota_resident + ' 位');
+    if (l.quota_general) parts.push('一般票 ' + l.quota_general + ' 位');
+    return parts.length ? parts.join('、') : (l.quota ? '名額 ' + l.quota + ' 位' : '');
+  };
+  // 這場活動開放哪些票種（居民票名額有填才開放居民票）
+  const ticketsOf = (l) => (l.quota_resident ? ['resident', 'general'] : ['general']).filter((t) => t !== 'general' || l.quota_general !== 0 || !l.quota_resident);
+
+  // 個資告知（依個人資料保護法第 8 條）
+  const PRIVACY = [
+    ['蒐集目的', '辦理月租車位抽籤登記、確認登記人身分、公告登記與抽籤結果、中籤後的簽約繳費通知與聯繫。'],
+    ['蒐集的資料', '姓名、手機號碼、車牌號碼、票種。'],
+    ['利用期間、地區、對象及方式', '期間為本次抽籤活動辦理期間及後續月租契約存續期間；地區為台灣；僅供富格停車辦理抽籤與月租管理使用，不提供給無關的第三人。'],
+    ['公開登記名單', '為了公開、公平，登記名單與抽籤結果會公布在本頁，但只顯示遮罩後的資料：姓名隱藏中間字、手機隱藏中間四碼、車牌只留前後 2 碼。'],
+    ['您的權利', '您可以向客服申請查詢、閱覽、複製、補充或更正、停止蒐集處理利用、刪除您的個人資料；登記期間內也可以在本頁自行取消登記。'],
+    ['不提供的影響', '您可以自由決定是否提供；若不提供或資料不實，將無法參加抽籤，或可能被取消資格。'],
+  ];
 
   const fmt = (d) => new Date(d).toLocaleString('zh-TW', {
     timeZone: 'Asia/Taipei', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
@@ -43,7 +63,7 @@
             el('span', { class: 'lt-badge lt-type', text: l.car_type })),
           el('span', { class: 'lt-title', text: l.title }),
           el('span', { class: 'lt-when', text: '登記期間：' + fmt(l.reg_start) + ' ～ ' + fmt(l.reg_end) }),
-          count ? el('span', { class: 'lt-when', text: '目前登記 ' + count + ' 人' + (l.quota ? '・名額 ' + l.quota + ' 位' : '') }) : null),
+          count ? el('span', { class: 'lt-when', text: '目前登記 ' + count + ' 人' + (quotaText(l) ? '・' + quotaText(l) : '') }) : null),
         el('span', { class: 'lt-go' }, '查看詳情', Fugo.icon('chev-r'))));
   }
 
@@ -76,8 +96,9 @@
       ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
       ['登記方式', lines(l.reg_place)],
       ['抽籤日期', lines(l.draw_info)],
-      ['優惠標準', lines(l.discount)],
+      ['票種與資格', lines(l.discount)],
       ['月租費率', lines(l.fee)],
+      ['抽籤規則與注意事項', lines(l.rules)],
       ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
       ['抽籤結果', lines(l.result)],
     ].filter((s) => s[1].length);
@@ -87,14 +108,38 @@
       el('p', { class: 'lt-tags' },
         el('span', { class: 'lt-badge ' + PHASE[p][1], text: PHASE[p][0] }),
         el('span', { class: 'lt-badge lt-type', text: l.car_type }),
-        el('span', { class: 'lt-when', text: '目前登記 ' + (count || 0) + ' 人' + (l.quota ? '・名額 ' + l.quota + ' 位' : '') })),
+        el('span', { class: 'lt-when', text: '目前登記 ' + (count || 0) + ' 人' + (quotaText(l) ? '・' + quotaText(l) : '') })),
       l.summary ? el('div', { class: 'lt-summary' }, lines(l.summary)) : null,
       box,
       el('ol', { class: 'lt-secs' }, secs.map(([title, body], i) => el('li', null,
         el('h2', null, el('span', { class: 'lt-num', text: String(i + 1) }), title),
         el('div', { class: 'lt-sec-body' }, body)))),
+      el('section', { class: 'lt-roster', id: 'lt-roster' }),
       el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
+    renderRoster(l);
     await renderReg(l, box);
+  }
+
+  // 公開登記名單（資料庫只回傳遮罩後的資料）
+  async function renderRoster(l) {
+    const sec = $('#lt-roster');
+    if (!sec) return;
+    const { data, error } = await Fugo.client.rpc('fugo_lottery_roster', { p_lottery: l.id });
+    if (error) return sec.replaceChildren();
+    const drawn = data.some((r) => r.status !== 'registered');
+    sec.replaceChildren(
+      el('div', { class: 'lt-roster-head' }, el('h2', { text: drawn ? '登記名單與抽籤結果' : '登記名單' }), el('span', { text: '共 ' + data.length + ' 筆登記資料' })),
+      data.length
+        ? el('div', { class: 'lt-table' }, el('table', null,
+          el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '聯絡電話', '票種'].concat(drawn ? ['結果'] : []).map((h) => el('th', { text: h })))),
+          el('tbody', null, data.map((r) => el('tr', null,
+            el('td', { text: lotNo(r.id) + '號' }),
+            el('td', { text: r.name_masked }),
+            el('td', { text: r.plate_masked }),
+            el('td', { text: r.phone_masked }),
+            el('td', { text: TICKET[r.ticket] || r.ticket }),
+            drawn ? el('td', null, el('span', { class: 'lt-badge lt-st-' + r.status, text: r.status === 'registered' ? '—' : STATUS[r.status] })) : null)))))
+        : note('目前還沒有人登記。'));
   }
 
   // 登記區：依「登記期間／是否登入／是否已登記」顯示不同內容
@@ -119,16 +164,18 @@
         if (error) { cancel.disabled = false; return Fugo.showMsg(msg, 'err', errText(error)); }
         Fugo.toast('已取消登記');
         renderReg(l, box);
+        renderRoster(l);
       });
       box.replaceChildren(
         el('h2', { text: '您的登記' }),
         el('dl', { class: 'lt-mine' },
-          el('dt', { text: '登記編號' }), el('dd', { text: String(entry.id) }),
+          el('dt', { text: '籤號' }), el('dd', { text: lotNo(entry.id) + '號' }),
+          el('dt', { text: '票種' }), el('dd', { text: TICKET[entry.ticket] || entry.ticket }),
           el('dt', { text: '車牌' }), el('dd', { text: entry.plate }),
           el('dt', { text: '登記時間' }), el('dd', { text: fmt(entry.created_at) }),
           el('dt', { text: '狀態' }), el('dd', null, el('span', { class: 'lt-badge lt-st-' + entry.status, text: STATUS[entry.status] || entry.status }))),
         msg, cancel,
-        p === 'open' && cancel ? note('要更改車牌，請先取消登記再重新登記。') : null);
+        p === 'open' && cancel ? note('要更改車牌或票種，請先取消登記再重新登記。') : null);
       return;
     }
     if (p === 'soon') return box.replaceChildren(el('h2', { text: '線上登記' }), note('尚未開始登記，請於 ' + fmt(l.reg_start) + ' 之後再來。'));
@@ -143,11 +190,30 @@
         el('a', { class: 'btn btn-orange', href: 'member.html', text: '前往會員中心' }));
     }
 
+    if (!box._consent) {
+      const yes = el('button', { type: 'button', class: 'btn btn-orange', text: '同意，開始登記' });
+      const no = el('button', { type: 'button', class: 'btn btn-line', text: '不同意' });
+      yes.addEventListener('click', () => { box._consent = true; renderReg(l, box); });
+      no.addEventListener('click', () => box.replaceChildren(el('h2', { text: '線上登記' }), note('您未同意個資告知事項，無法線上登記。如需協助請聯絡客服。'),
+        el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '重新閱讀', onclick: () => renderReg(l, box) })));
+      return box.replaceChildren(el('h2', { text: '個資告知事項' }),
+        note('登記前請先閱讀以下說明，同意後才能填寫登記資料。'),
+        el('ol', { class: 'lt-privacy' }, PRIVACY.map(([t, d]) => el('li', null, el('strong', { text: t }), el('span', { text: d })))),
+        el('div', { class: 'lt-consent' }, yes, no));
+    }
+
+    const types = ticketsOf(l);
+    const ticketField = types.length > 1
+      ? el('div', { class: 'field' }, el('span', { class: 'lt-label' }, '票種 ', el('span', { class: 'req', text: '*' })),
+        el('div', { class: 'lt-radio' }, types.map((t) => el('label', null, el('input', { type: 'radio', name: 'lt-ticket', value: t }), el('span', { text: TICKET[t] })))),
+        el('div', { class: 'hint', text: '居民票需符合本活動的居民資格，簽約時會查驗證件；不符資格將取消中籤資格。' }))
+      : null;
     const plate = el('input', { id: 'lt-plate', maxlength: '9', placeholder: '例：ABC-1234', autocomplete: 'off', autocapitalize: 'characters' });
     const agree = el('input', { type: 'checkbox', id: 'lt-agree' });
     const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記' });
     const form = el('form', { novalidate: true },
       el('p', { class: 'lt-who', text: '登記人：' + profile.full_name + '（' + profile.phone + '）' }),
+      ticketField,
       el('div', { class: 'field' }, el('label', { for: 'lt-plate' }, l.car_type + '車牌 ', el('span', { class: 'req', text: '*' })), plate),
       el('label', { class: 'lt-agree' }, agree, el('span', { text: '我已閱讀本活動說明，確認登記資料正確；每人每場限登記一次。' })),
       msg, send);
@@ -155,13 +221,17 @@
       e.preventDefault();
       const v = Fugo.normalizePlate(plate.value);
       if (!Fugo.isPlate(v)) return Fugo.showMsg(msg, 'err', '車牌格式錯誤（例：ABC-1234）');
+      const picked = form.querySelector('input[name="lt-ticket"]:checked');
+      const ticket = types.length > 1 ? (picked && picked.value) : types[0];
+      if (!ticket) return Fugo.showMsg(msg, 'err', '請選擇票種');
       if (!agree.checked) return Fugo.showMsg(msg, 'err', '請勾選確認後再送出');
       send.disabled = true;
-      const { error } = await Fugo.client.from('fugo_lottery_entries').insert({ lottery_id: l.id, plate: v });
+      const { error } = await Fugo.client.from('fugo_lottery_entries').insert({ lottery_id: l.id, plate: v, ticket });
       send.disabled = false;
       if (error) return Fugo.showMsg(msg, 'err', errText(error));
       Fugo.toast('登記完成');
       renderReg(l, box);
+      renderRoster(l);
     });
     box.replaceChildren(el('h2', { text: '線上登記' }), form);
   }
