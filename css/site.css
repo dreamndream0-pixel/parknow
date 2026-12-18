@@ -826,3 +826,20 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
 .lt-pop:has(.lt-actions) .dlg-foot{display:none}
 @media (max-width:600px){.lt-actions .btn{flex:1 1 0}.lt-pop .lt-reg form .lt-actions .btn[type=submit]{width:auto}}
+
+/* 登記表單：活動內容／個資說明，分別閱讀後打勾 */
+.lt-read{margin:14px 0 0;padding:12px 14px;border:1.5px solid var(--o);border-radius:10px;background:var(--o-soft)}
+.lt-read-head{display:flex;align-items:center;gap:10px}
+.lt-read-head strong{font-size:16px;color:var(--navy)}
+.lt-read-hint{font-size:13px;color:#b45309}
+.lt-read-head .btn{margin-left:auto;background:#fff}
+.lt-read-body{max-height:260px;overflow:auto;margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;line-height:1.8}
+.lt-read-body h3{margin:12px 0 4px;font-size:15px;color:var(--navy)}
+.lt-read-body section:first-child h3{margin-top:0}
+.lt-read-body p{margin:0 0 4px}
+.lt-read-body .lt-privacy{max-height:none;overflow:visible;border:none;padding:0 0 0 20px;margin:8px 0 0;background:none}
+.lt-pop .lt-reg form .lt-read .lt-agree{margin:10px 0 0;padding:0;border:none;background:none}
+.lt-read .lt-agree input:disabled{opacity:.4;cursor:not-allowed}
+.lt-read + .lt-msg,.lt-read + .msg{margin-top:12px}
+.lt-pop .lt-reg form .lt-actions{margin-top:16px}
+.lt-actions .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}

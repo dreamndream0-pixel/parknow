@@ -93,15 +93,7 @@
     const p = phase(l);
     document.title = l.title + '｜富格停車';
     const box = el('div', { class: 'lt-reg', id: 'lt-reg' }, note('載入中…'));
-    const secs = [
-      ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
-      ['登記方式', lines(l.reg_place)],
-      ['抽籤日期', lines(l.draw_info)],
-      ['票種與資格', lines(l.discount).concat(l.resident_image ? [el('figure', { class: 'lt-fig' }, el('a', { href: imgUrl(l.resident_image), target: '_blank', rel: 'noopener' }, el('img', { src: imgUrl(l.resident_image), alt: '居民票登記範圍圖', loading: 'lazy' })), el('figcaption', { text: '居民票登記範圍圖（點圖可放大）' }))] : [])],
-      ['月租費率', lines(l.fee)],
-      ['抽籤規則與注意事項', lines(l.rules)],
-      ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
-    ].filter((s) => s[1].length);
+    const secs = secsOf(l);
     root.replaceChildren(
       el('p', { class: 'lt-crumb' }, el('a', { href: 'lottery.html', text: '抽籤登記' }), ' ／ ', l.place),
       el('h1', { class: 'bar-title', text: l.title }),
@@ -120,6 +112,19 @@
         el('div', { class: 'lt-sec-body' }, body)))),
       el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
     if (params.get('reg') === '1') { popup('登記抽籤', box); renderReg(l, box); }
+  }
+
+  // 活動內容各段（空的不顯示）
+  function secsOf(l) {
+    return [
+      ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
+      ['登記方式', lines(l.reg_place)],
+      ['抽籤日期', lines(l.draw_info)],
+      ['票種與資格', lines(l.discount).concat(l.resident_image ? [el('figure', { class: 'lt-fig' }, el('a', { href: imgUrl(l.resident_image), target: '_blank', rel: 'noopener' }, el('img', { src: imgUrl(l.resident_image), alt: '居民票登記範圍圖', loading: 'lazy' })), el('figcaption', { text: '居民票登記範圍圖（點圖可放大）' }))] : [])],
+      ['月租費率', lines(l.fee)],
+      ['抽籤規則與注意事項', lines(l.rules)],
+      ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
+    ].filter((s) => s[1].length);
   }
 
   // 懸浮視窗（點背景或按關閉就收起）
@@ -235,15 +240,39 @@
     p2.addEventListener('input', () => { p2.value = clean(p2.value).slice(0, 4); });
     p2.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !p2.value) p1.focus(); });
     const plate = el('div', { class: 'lt-plate' }, p1, el('span', { 'aria-hidden': 'true', text: '-' }), p2);
-    const agree = el('input', { type: 'checkbox', id: 'lt-agree' });
-    const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記' });
+    // 兩份說明要分別點開閱讀、分別打勾，才能送出
+    const readItem = (id, title, content, label) => {
+      const cb = el('input', { type: 'checkbox', id, disabled: true });
+      const panel = el('div', { class: 'lt-read-body hidden' }, content);
+      const btn = el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '點此閱讀', 'aria-expanded': 'false' });
+      const hint = el('span', { class: 'lt-read-hint', text: '請先閱讀' });
+      btn.addEventListener('click', () => {
+        const open = panel.classList.toggle('hidden') === false;
+        btn.textContent = open ? '收起' : '再看一次';
+        btn.setAttribute('aria-expanded', String(open));
+        if (open && cb.disabled) { cb.disabled = false; hint.textContent = ''; }
+      });
+      cb.addEventListener('change', sync);
+      return { cb, node: el('div', { class: 'lt-read' },
+        el('div', { class: 'lt-read-head' }, el('strong', { text: title }), hint, btn),
+        panel,
+        el('label', { class: 'lt-agree' }, cb, el('span', { text: label }))) };
+    };
+    const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記', disabled: true });
+    function sync() { send.disabled = !(rd1.cb.checked && rd2.cb.checked); }
+    const rd1 = readItem('lt-agree', '活動內容', secsOf(l).map(([title, body]) => el('section', null, el('h3', { text: title }), body)),
+      '我已閱讀活動內容，確認登記資料正確；每人每場限登記一次。');
+    const rd2 = readItem('lt-agree2', '個資說明', [
+      el('p', { text: '富格停車辦理月租抽籤登記時會使用您的個人資料，依個人資料保護法第 8 條告知以下事項：' }),
+      el('ol', { class: 'lt-privacy' }, PRIVACY.map(([a, d]) => el('li', null, el('strong', { text: a }), el('span', { text: d }))))],
+      '我已閱讀並同意個資說明。');
     // 取消和送出放在一起（視窗底部原本的「關閉」在有表單時隱藏）
     const cancelBtn = el('button', { type: 'button', class: 'btn btn-line', text: '取消', onclick: () => { const d = box.closest('dialog'); if (d) d.close(); } });
     const form = el('form', { novalidate: true },
       el('p', { class: 'lt-who', text: '登記人：' + profile.full_name + '（' + profile.phone + '）' }),
       ticketField,
       el('div', { class: 'field' }, el('label', { for: 'lt-plate' }, l.car_type + '車牌 ', el('span', { class: 'req', text: '*' })), plate),
-      el('label', { class: 'lt-agree' }, agree, el('span', { text: '我已閱讀本活動說明，確認登記資料正確；每人每場限登記一次。' })),
+      rd1.node, rd2.node,
       msg, el('div', { class: 'lt-actions' }, cancelBtn, send));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -252,7 +281,7 @@
       const picked = form.querySelector('input[name="lt-ticket"]:checked');
       const ticket = types.length > 1 ? (picked && picked.value) : types[0];
       if (!ticket) return Fugo.showMsg(msg, 'err', '請選擇票種');
-      if (!agree.checked) return Fugo.showMsg(msg, 'err', '請勾選確認後再送出');
+      if (!rd1.cb.checked || !rd2.cb.checked) return Fugo.showMsg(msg, 'err', '請分別閱讀並勾選活動內容與個資說明');
       send.disabled = true;
       const { error } = await Fugo.client.from('fugo_lottery_entries').insert({ lottery_id: l.id, plate: v, ticket });
       send.disabled = false;
@@ -282,34 +311,5 @@
     if (!res.data.some((l) => phase(l) === 'open')) filter = res.data.some((l) => phase(l) === 'soon') ? 'soon' : 'open';
     renderList(res.data, counts);
   }
-  // 個資告知：懸浮視窗，勾選同意後才能進入抽籤頁面（同一個瀏覽分頁只需同意一次）
-  function askConsent() {
-    let ok = false;
-    try { ok = sessionStorage.getItem('fugoLotteryConsent') === '1'; } catch (e) { /* 忽略 */ }
-    if (ok) return init();
-    const agree = el('input', { type: 'checkbox', id: 'pv-agree' });
-    const yes = el('button', { type: 'button', class: 'btn btn-orange', text: '同意並進入', disabled: true });
-    const no = el('button', { type: 'button', class: 'btn btn-line', text: '不同意' });
-    const dlg = el('dialog', { class: 'lt-dlg', 'aria-labelledby': 'pv-title' },
-      el('div', { class: 'dlg-head', id: 'pv-title', text: '個資告知事項' }),
-      el('div', { class: 'dlg-body' },
-        el('p', { class: 'lt-note', text: '富格停車辦理月租抽籤登記時會使用您的個人資料，依個人資料保護法第 8 條告知以下事項：' }),
-        el('ol', { class: 'lt-privacy' }, PRIVACY.map(([t, d]) => el('li', null, el('strong', { text: t }), el('span', { text: d })))),
-        el('label', { class: 'lt-agree' }, agree, el('span', { text: '我已閱讀並同意上述個資告知事項。' }))),
-      el('div', { class: 'dlg-foot' }, no, yes));
-    agree.addEventListener('change', () => { yes.disabled = !agree.checked; });
-    dlg.addEventListener('cancel', (e) => e.preventDefault());   // 不能用 Esc 略過
-    no.addEventListener('click', () => { location.href = 'index.html'; });
-    yes.addEventListener('click', () => {
-      if (!agree.checked) return;
-      try { sessionStorage.setItem('fugoLotteryConsent', '1'); } catch (e) { /* 忽略 */ }
-      dlg.close();
-      dlg.remove();
-      init();
-    });
-    root.replaceChildren(el('h1', { class: 'bar-title', text: '抽籤登記' }), note('請先閱讀並同意個資告知事項。'));
-    document.body.append(dlg);
-    dlg.showModal();
-  }
-  askConsent();
+  init();
 })();
