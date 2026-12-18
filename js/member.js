@@ -364,8 +364,21 @@
           el('h4', null, l.title || l.place || '抽籤活動', ' ', el('span', { class: 'badge ' + cls, text: label })),
           el('p', { text: `籤號 ${String(e.no).padStart(4, '0')}號｜${LOT_TICKET[e.ticket] || e.ticket}｜車牌 ${e.plate}｜登記時間：${Fugo.fmtDateTime(e.created_at)}` }),
           l.draw_info ? el('p', { text: '抽籤日期：' + l.draw_info.split('\n')[0] }) : null),
-        l.id ? el('a', { class: 'btn btn-line btn-sm', href: 'lottery.html?id=' + l.id, text: '查看活動' }) : null);
+        el('div', { class: 'list-actions' },
+          l.id ? el('a', { class: 'btn btn-line btn-sm', href: 'lottery.html?id=' + l.id, text: '查看活動' }) : null,
+          // 登記期間內、還沒抽籤才能取消
+          e.status === 'registered' && l.reg_end && new Date(l.reg_end).getTime() > Date.now()
+            ? el('button', { class: 'btn btn-danger btn-sm', type: 'button', text: '取消登記', onclick: () => cancelLottery(e.id) }) : null));
     }));
+  }
+
+  async function cancelLottery(id) {
+    if (!confirm('確定要取消這場抽籤的登記？取消後若要再參加，需在登記期間內重新登記，籤號也會重新編。')) return;
+    const { data, error } = await Fugo.client.from('fugo_lottery_entries').delete().eq('id', id).select('id');
+    if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
+    if (!data || !data.length) return Fugo.showMsg(msg, 'err', '無法取消：登記期間已結束或已抽籤，請聯絡客服。');
+    Fugo.toast('已取消登記');
+    loadLottery();
   }
 
   async function loadRentals() {
