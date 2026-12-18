@@ -11,7 +11,7 @@
   const lotteryId = /^\d{1,9}$/.test(params.get('id') || '') ? params.get('id') : '';
   const next = nx === 'apply' ? 'member.html#apply'
     : nx === 'apps' ? 'member.html#apps'
-      : nx === 'lottery' && lotteryId ? 'lottery.html?id=' + lotteryId
+      : nx === 'lottery' && lotteryId ? 'lottery.html?id=' + lotteryId + '&reg=1'
         : 'member.html';
   const here = location.origin + location.pathname;
   const redirectTo = here + (nx === 'apply' || nx === 'apps' ? '?next=' + nx : nx === 'lottery' && lotteryId ? '?next=lottery&id=' + lotteryId : '');

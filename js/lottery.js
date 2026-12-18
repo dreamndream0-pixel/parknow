@@ -13,12 +13,12 @@
   let filter = 'open';
   const quotaText = (l) => {
     const parts = [];
-    if (l.quota_resident) parts.push('居民票 ' + l.quota_resident + ' 位');
     if (l.quota_general) parts.push('一般票 ' + l.quota_general + ' 位');
+    if (l.quota_resident) parts.push('居民票 ' + l.quota_resident + ' 位');
     return parts.length ? parts.join('、') : (l.quota ? '名額 ' + l.quota + ' 位' : '');
   };
   // 這場活動開放哪些票種（居民票名額有填才開放居民票）
-  const ticketsOf = (l) => (l.quota_resident ? ['resident', 'general'] : ['general']).filter((t) => t !== 'general' || l.quota_general !== 0 || !l.quota_resident);
+  const ticketsOf = (l) => (l.quota_resident ? ['general', 'resident'] : ['general']).filter((t) => t !== 'general' || l.quota_general !== 0 || !l.quota_resident);
 
   // 個資告知（依個人資料保護法第 8 條）
   const PRIVACY = [
@@ -101,7 +101,6 @@
       ['月租費率', lines(l.fee)],
       ['抽籤規則與注意事項', lines(l.rules)],
       ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
-      ['抽籤結果', lines(l.result)],
     ].filter((s) => s[1].length);
     root.replaceChildren(
       el('p', { class: 'lt-crumb' }, el('a', { href: 'lottery.html', text: '抽籤登記' }), ' ／ ', l.place),
@@ -111,37 +110,63 @@
         el('span', { class: 'lt-badge lt-type', text: l.car_type }),
         el('span', { class: 'lt-when', text: '目前登記 ' + (count || 0) + ' 人' + (quotaText(l) ? '・' + quotaText(l) : '') })),
       l.summary ? el('div', { class: 'lt-summary' }, lines(l.summary)) : null,
-      box,
+      el('div', { class: 'lt-nav', role: 'group', 'aria-label': '抽籤功能' },
+        el('button', { type: 'button', class: 'on', text: '抽籤詳情', onclick: () => { const s = $('.lt-secs'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }),
+        el('button', { type: 'button', text: '登記抽籤', onclick: () => { popup('登記抽籤', box); renderReg(l, box); } }),
+        el('button', { type: 'button', text: '登記名單', onclick: () => showRoster(l, false) }),
+        el('button', { type: 'button', text: '抽籤結果', onclick: () => showRoster(l, true) })),
       el('ol', { class: 'lt-secs' }, secs.map(([title, body], i) => el('li', null,
         el('h2', null, el('span', { class: 'lt-num', text: String(i + 1) }), title),
         el('div', { class: 'lt-sec-body' }, body)))),
-      el('section', { class: 'lt-roster', id: 'lt-roster' }),
       el('p', { class: 'lt-back' }, el('a', { href: 'lottery.html', text: '← 返回抽籤列表' })));
-    renderRoster(l);
-    await renderReg(l, box);
+    if (params.get('reg') === '1') { popup('登記抽籤', box); renderReg(l, box); }
   }
 
-  // 公開登記名單（資料庫只回傳遮罩後的資料）
-  async function renderRoster(l) {
-    const sec = $('#lt-roster');
-    if (!sec) return;
-    const { data, error } = await Fugo.client.rpc('fugo_lottery_roster', { p_lottery: l.id });
-    if (error) return sec.replaceChildren();
-    const drawn = data.some((r) => r.status !== 'registered');
-    sec.replaceChildren(
-      el('div', { class: 'lt-roster-head' }, el('h2', { text: drawn ? '登記名單與抽籤結果' : '登記名單' }), el('span', { text: '共 ' + data.length + ' 筆登記資料' })),
-      data.length
-        ? el('div', { class: 'lt-table' }, el('table', null,
-          el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '聯絡電話', '票種'].concat(drawn ? ['結果'] : []).map((h) => el('th', { text: h })))),
-          el('tbody', null, data.map((r) => el('tr', null,
-            el('td', { text: lotNo(r.id) + '號' }),
-            el('td', { text: r.name_masked }),
-            el('td', { text: r.plate_masked }),
-            el('td', { text: r.phone_masked }),
-            el('td', { text: TICKET[r.ticket] || r.ticket }),
-            drawn ? el('td', null, el('span', { class: 'lt-badge lt-st-' + r.status, text: r.status === 'registered' ? '—' : STATUS[r.status] })) : null)))))
-        : note('目前還沒有人登記。'));
+  // 懸浮視窗（點背景或按關閉就收起）
+  function popup(title, body) {
+    document.querySelectorAll('dialog.lt-pop').forEach((d) => d.remove());
+    const close = el('button', { type: 'button', class: 'btn btn-line', text: '關閉' });
+    const dlg = el('dialog', { class: 'lt-dlg lt-pop' },
+      el('div', { class: 'dlg-head', text: title }),
+      el('div', { class: 'dlg-body' }, body),
+      el('div', { class: 'dlg-foot' }, close));
+    close.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    return dlg;
   }
+
+  // 登記名單／抽籤結果（資料庫只回傳遮罩後的資料）
+  async function showRoster(l, resultOnly) {
+    const body = el('div', null, note('載入中…'));
+    popup(resultOnly ? '抽籤結果' : '登記名單', body);
+    const { data, error } = await Fugo.client.rpc('fugo_lottery_roster', { p_lottery: l.id });
+    if (error) return body.replaceChildren(note('讀取失敗，請稍後再試。'));
+    const drawn = data.some((r) => r.status !== 'registered');
+    const table = (rows, withStatus) => el('div', { class: 'lt-table' }, el('table', null,
+      el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '聯絡電話', '票種'].concat(withStatus ? ['結果'] : []).map((h) => el('th', { text: h })))),
+      el('tbody', null, rows.map((r) => el('tr', null,
+        el('td', { text: lotNo(r.id) + '號' }),
+        el('td', { text: r.name_masked }),
+        el('td', { text: r.plate_masked }),
+        el('td', { text: r.phone_masked }),
+        el('td', { text: TICKET[r.ticket] || r.ticket }),
+        withStatus ? el('td', null, el('span', { class: 'lt-badge lt-st-' + r.status, text: STATUS[r.status] || r.status })) : null)))));
+    if (!resultOnly) {
+      return body.replaceChildren(el('p', { class: 'lt-count', text: '共 ' + data.length + ' 筆登記資料' }),
+        data.length ? table(data, false) : note('目前還沒有人登記。'));
+    }
+    const order = { won: 0, waitlist: 1, lost: 2 };
+    const picked = data.filter((r) => r.status === 'won' || r.status === 'waitlist').sort((x, y) => order[x.status] - order[y.status] || x.id - y.id);
+    if (!drawn && !l.result) return body.replaceChildren(note('抽籤結果尚未公布，公布後會顯示在這裡。'));
+    body.replaceChildren(
+      l.result ? el('div', { class: 'lt-summary' }, lines(l.result)) : null,
+      picked.length ? el('p', { class: 'lt-count', text: '正取 ' + picked.filter((r) => r.status === 'won').length + ' 位、備取 ' + picked.filter((r) => r.status === 'waitlist').length + ' 位' }) : null,
+      picked.length ? table(picked, true) : null);
+  }
+  const renderRoster = () => {};
 
   // 登記區：依「登記期間／是否登入／是否已登記」顯示不同內容
   async function renderReg(l, box) {
@@ -197,7 +222,19 @@
         el('div', { class: 'lt-radio' }, types.map((t) => el('label', null, el('input', { type: 'radio', name: 'lt-ticket', value: t }), el('span', { text: TICKET[t] })))),
         el('div', { class: 'hint', text: '居民票需符合本活動的居民資格，簽約時會查驗證件；不符資格將取消中籤資格。' }))
       : null;
-    const plate = el('input', { id: 'lt-plate', maxlength: '9', placeholder: '例：ABC-1234', autocomplete: 'off', autocapitalize: 'characters' });
+    // 車牌分兩格，中間的「-」已經印好，不用自己打
+    const plateIn = (id, ph, label) => el('input', { id, maxlength: '4', placeholder: ph, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': label });
+    const p1 = plateIn('lt-plate', 'ABC', '車牌前段');
+    const p2 = plateIn('lt-plate2', '1234', '車牌後段');
+    const clean = (v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    p1.addEventListener('input', () => {
+      const jump = /[-\s]/.test(p1.value) || clean(p1.value).length >= 4;
+      p1.value = clean(p1.value).slice(0, 4);
+      if (jump && p1.value) p2.focus();
+    });
+    p2.addEventListener('input', () => { p2.value = clean(p2.value).slice(0, 4); });
+    p2.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !p2.value) p1.focus(); });
+    const plate = el('div', { class: 'lt-plate' }, p1, el('span', { 'aria-hidden': 'true', text: '-' }), p2);
     const agree = el('input', { type: 'checkbox', id: 'lt-agree' });
     const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記' });
     const form = el('form', { novalidate: true },
@@ -208,7 +245,7 @@
       msg, send);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const v = Fugo.normalizePlate(plate.value);
+      const v = clean(p1.value) + '-' + clean(p2.value);
       if (!Fugo.isPlate(v)) return Fugo.showMsg(msg, 'err', '車牌格式錯誤（例：ABC-1234）');
       const picked = form.querySelector('input[name="lt-ticket"]:checked');
       const ticket = types.length > 1 ? (picked && picked.value) : types[0];

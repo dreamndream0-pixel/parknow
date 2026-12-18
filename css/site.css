@@ -799,3 +799,19 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-fig{margin:12px 0 0}
 .lt-fig img{display:block;max-width:100%;height:auto;border:1.5px solid var(--line);border-radius:10px}
 .lt-fig figcaption{margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* 抽籤詳情頁：功能按鈕列與懸浮視窗 */
+.lt-nav{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 22px}
+.lt-nav button{flex:1 1 0;min-width:0;padding:12px 8px;border:1.5px solid #cfd8e6;border-radius:4px;background:#fff;font:inherit;font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.lt-nav button:hover{border-color:var(--blue);color:var(--blue)}
+.lt-nav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lt-pop{max-width:760px}
+.lt-pop .lt-reg{margin:0;padding:0;border:none;background:none}
+.lt-pop .lt-reg form{max-width:none}
+.lt-pop .lt-summary{margin:0 0 14px}
+@media (max-width:600px){.lt-nav{gap:6px}.lt-nav button{padding:10px 2px;font-size:clamp(12.5px,3.6vw,15px)}}
+
+/* 車牌兩格輸入 */
+.lt-plate{display:flex;align-items:center;gap:10px}
+.lt-plate input{flex:1 1 0;min-width:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.lt-plate span{flex:0 0 auto;font-size:24px;font-weight:900;color:var(--navy)}
