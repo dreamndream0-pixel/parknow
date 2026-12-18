@@ -860,3 +860,6 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-read-sec + .lt-read-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .lt-read-sec h3{margin:0 0 4px}
 .lt-read-sec .lt-fig img{max-height:none}
+
+.lt-pop .lt-reg > .lt-actions{margin-top:16px}
+.lt-actions .lt-danger{color:#b91c1c;border-color:#f1b5b5}

@@ -186,7 +186,7 @@
 
     if (entry) {
       const cancel = p === 'open' && entry.status === 'registered'
-        ? el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '取消登記' })
+        ? el('button', { type: 'button', class: 'btn btn-line lt-danger', text: '取消登記' })
         : null;
       if (cancel) cancel.addEventListener('click', async () => {
         if (!confirm('確定要取消這場抽籤的登記？取消後若要再參加，需在登記期間內重新登記。')) return;
@@ -205,8 +205,12 @@
           el('dt', { text: '車牌' }), el('dd', { text: entry.plate }),
           el('dt', { text: '登記時間' }), el('dd', { text: fmt(entry.created_at) }),
           el('dt', { text: '狀態' }), el('dd', null, el('span', { class: 'lt-badge lt-st-' + entry.status, text: STATUS[entry.status] || entry.status }))),
-        msg, cancel,
-        p === 'open' && cancel ? note('要更改車牌或票種，請先取消登記再重新登記。') : null);
+        p === 'open' && cancel ? note('要更改車牌或票種，請先取消登記再重新登記。') : null,
+        msg,
+        // 關閉和取消登記並排（視窗底部原本的「關閉」在這時隱藏）
+        cancel ? el('div', { class: 'lt-actions' },
+          el('button', { type: 'button', class: 'btn btn-line', text: '關閉', onclick: () => { const d = box.closest('dialog'); if (d) d.close(); } }),
+          cancel) : null);
       return;
     }
     if (p === 'soon') return box.replaceChildren(el('h2', { text: '線上登記' }), note('尚未開始登記，請於 ' + fmt(l.reg_start) + ' 之後再來。'));
