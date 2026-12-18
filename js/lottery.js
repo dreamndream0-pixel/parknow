@@ -168,9 +168,9 @@
     if (error) return fill(body, note('讀取失敗，請稍後再試。'));
     const drawn = data.some((r) => r.status !== 'registered');
     const table = (rows, withStatus) => el('div', { class: 'lt-table' }, el('table', null,
-      el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '聯絡電話', '票種'].concat(withStatus ? ['結果'] : []).map((h) => el('th', { text: h })))),
+      el('thead', null, el('tr', null, ['籤號', '登記人', '車號', '電話', '票種'].concat(withStatus ? ['結果'] : []).map((h) => el('th', { text: h })))),
       el('tbody', null, rows.map((r) => el('tr', null,
-        el('td', { text: lotNo(r.no) + '號' }),
+        el('td', { text: lotNo(r.no) }),
         el('td', { text: r.name_masked }),
         el('td', { text: r.plate_masked }),
         el('td', { text: r.phone_masked }),

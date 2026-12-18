@@ -871,3 +871,18 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-imgdlg{max-width:min(1100px,96vw);width:96vw}
 .lt-imgdlg .dlg-body{max-height:74vh;padding:10px;overflow:auto;text-align:center}
 .lt-imgdlg .dlg-body img{max-width:100%;height:auto;border-radius:6px}
+
+/* 名單／結果視窗：表格不包卡片，欄位緊湊 */
+.lt-pop .lt-table{border:none;border-radius:0}
+.lt-pop .lt-table th{padding:9px 10px;background:none;color:var(--muted);font-size:13px;border-bottom:2px solid var(--navy)}
+.lt-pop .lt-table td{padding:10px 10px}
+.lt-pop .lt-table th:first-child,.lt-pop .lt-table td:first-child{padding-left:2px}
+.lt-pop .lt-table th:last-child,.lt-pop .lt-table td:last-child{padding-right:2px}
+.lt-pop .lt-table .lt-badge{padding:2px 8px;font-size:12px}
+@media (max-width:600px){
+  .lt-pop .dlg-body{padding-left:14px;padding-right:14px}
+  .lt-pop .lt-table table{font-size:12.5px}
+  .lt-pop .lt-table th{padding:8px 4px;font-size:12px}
+  .lt-pop .lt-table td{padding:9px 4px}
+}
+.lt-pop .lt-table table{min-width:0}
