@@ -11,6 +11,7 @@
   const lotteryId = /^\d{1,9}$/.test(params.get('id') || '') ? params.get('id') : '';
   const next = nx === 'apply' ? 'member.html#apply'
     : nx === 'apps' ? 'member.html#apps'
+    : nx === 'mylottery' ? 'member.html#lottery'
       : nx === 'lottery' && lotteryId ? 'lottery.html?id=' + lotteryId + '&reg=1'
         : 'member.html';
   const here = location.origin + location.pathname;

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261219j">
+<link rel="stylesheet" href="css/style.css?v=20261219k">
 </head>
 <body>
 <header class="topbar">
@@ -45,6 +45,7 @@
         <button type="button" role="tab" data-tab="apply" aria-selected="false">申請月租車位</button>
         <button type="button" role="tab" data-tab="apps" aria-selected="false">我的申請</button>
         <button type="button" role="tab" data-tab="rentals" aria-selected="false">我的月租車位</button>
+        <button type="button" role="tab" data-tab="lottery" aria-selected="false">我的抽籤</button>
       </div>
 
       <!-- 會員資料（第一次登入必填）＋ LINE 綁定 -->
@@ -89,6 +90,13 @@
           <h2>我的申請</h2>
           <p class="sub">申請進度會即時更新</p>
           <div id="my-apps"></div>
+        </section>
+
+        <!-- 我的抽籤 -->
+        <section class="panel hidden" data-pane="lottery">
+          <h2>我的抽籤</h2>
+          <p class="sub">您登記過的月租抽籤與結果。<a href="lottery.html">查看所有抽籤活動</a></p>
+          <div id="my-lottery"></div>
         </section>
 
         <!-- 我的月租 -->
@@ -152,9 +160,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261219j"></script>
+<script src="js/config.js?v=20261219k"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261219j"></script>
-<script src="js/member.js?v=20261219j"></script>
+<script src="js/common.js?v=20261219k"></script>
+<script src="js/member.js?v=20261219k"></script>
 </body>
 </html>

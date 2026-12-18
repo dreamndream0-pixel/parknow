@@ -233,7 +233,7 @@
   });
 
   // ── 分頁：會員中心／申請月租車位／我的申請／我的月租車位 ──
-  const TABS = ['home', 'apply', 'apps', 'rentals'];
+  const TABS = ['home', 'apply', 'apps', 'rentals', 'lottery'];
   function setTab(name) {
     if (!TABS.includes(name)) name = 'home';
     document.querySelectorAll('[data-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== name));
@@ -249,9 +249,9 @@
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');
     if ($('#member-tabs')) $('#member-tabs').classList.remove('hidden');
-    setTab(location.hash === '#apply' ? 'apply' : location.hash === '#apps' ? 'apps' : 'home');
+    setTab(location.hash === '#apply' ? 'apply' : location.hash === '#apps' ? 'apps' : location.hash === '#lottery' ? 'lottery' : 'home');
     initLineBind();
-    await Promise.all([loadLots(), loadApps(), loadRentals()]);
+    await Promise.all([loadLots(), loadApps(), loadRentals(), loadLottery()]);
   }
 
   async function loadLots() {
@@ -340,6 +340,32 @@
     if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
     Fugo.toast('已取消申請');
     loadApps();
+  }
+
+  // 我的抽籤：自己登記過的抽籤活動
+  const LOT_STATUS = { registered: ['已登記，等待抽籤', 'b-blue'], won: ['中籤（正取）', 'b-ok'], waitlist: ['備取', 'b-warn'], lost: ['未中籤', 'b-mute'] };
+  const LOT_TICKET = { resident: '居民票', general: '一般票' };
+  async function loadLottery() {
+    const box = $('#my-lottery');
+    if (!box) return;
+    const { data, error } = await Fugo.client.from('fugo_lottery_entries')
+      .select('id, no, plate, ticket, status, created_at, fugo_lotteries(id, title, place, reg_end, draw_info)')
+      .eq('user_id', user.id).order('created_at', { ascending: false });
+    if (error) return box.replaceChildren(el('p', { class: 'empty', text: Fugo.errText(error) }));
+    if (!data.length) {
+      return box.replaceChildren(el('p', { class: 'empty', text: '還沒有登記過抽籤' }),
+        el('p', null, el('a', { class: 'btn btn-orange', href: 'lottery.html', text: '前往抽籤登記' })));
+    }
+    box.replaceChildren(...data.map((e) => {
+      const l = e.fugo_lotteries || {};
+      const [label, cls] = LOT_STATUS[e.status] || [e.status, 'b-mute'];
+      return el('div', { class: 'list-item' },
+        el('div', null,
+          el('h4', null, l.title || l.place || '抽籤活動', ' ', el('span', { class: 'badge ' + cls, text: label })),
+          el('p', { text: `籤號 ${String(e.no).padStart(4, '0')}號｜${LOT_TICKET[e.ticket] || e.ticket}｜車牌 ${e.plate}｜登記時間：${Fugo.fmtDateTime(e.created_at)}` }),
+          l.draw_info ? el('p', { text: '抽籤日期：' + l.draw_info.split('\n')[0] }) : null),
+        l.id ? el('a', { class: 'btn btn-line btn-sm', href: 'lottery.html?id=' + l.id, text: '查看活動' }) : null);
+    }));
   }
 
   async function loadRentals() {
