@@ -851,3 +851,12 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-read .lt-agree input{margin-top:0}
 .lt-read-head .btn{flex:0 0 auto;margin-left:auto;min-height:0;padding:5px 12px;font-size:13.5px;white-space:nowrap}
 .lt-read-body{margin:8px 0 4px}
+
+/* 閱讀內容改用懸浮視窗 */
+.lt-read{cursor:pointer}
+.lt-read .lt-agree input:disabled{pointer-events:none}
+.lt-reader{max-width:640px}
+.lt-reader .dlg-body.lt-read-body{max-height:62vh;margin:0;border:none;border-radius:0;padding:18px 22px;font-size:15px}
+.lt-read-sec + .lt-read-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.lt-read-sec h3{margin:0 0 4px}
+.lt-read-sec .lt-fig img{max-height:none}

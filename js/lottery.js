@@ -243,24 +243,34 @@
     // 兩份說明要分別點開閱讀、分別打勾，才能送出
     const readItem = (id, title, content, label) => {
       const cb = el('input', { type: 'checkbox', id, disabled: true });
-      const panel = el('div', { class: 'lt-read-body hidden' }, content);
-      const btn = el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '點此閱讀', 'aria-expanded': 'false' });
-      btn.addEventListener('click', () => {
-        const open = panel.classList.toggle('hidden') === false;
-        btn.textContent = open ? '收起' : '再看一次';
-        btn.setAttribute('aria-expanded', String(open));
-        if (open && cb.disabled) cb.disabled = false;
-      });
+      const btn = el('button', { type: 'button', class: 'btn btn-line btn-sm', text: '點此閱讀' });
+      // 閱讀內容用懸浮視窗顯示；按「我已閱讀並同意」才會打勾
+      const openReader = () => {
+        const ok = el('button', { type: 'button', class: 'btn btn-orange', text: '我已閱讀並同意' });
+        const back = el('button', { type: 'button', class: 'btn btn-line', text: '返回' });
+        const dlg = el('dialog', { class: 'lt-dlg lt-reader' },
+          el('div', { class: 'dlg-head', text: title }),
+          el('div', { class: 'dlg-body lt-read-body' }, content()),
+          el('div', { class: 'dlg-foot' }, back, ok));
+        back.addEventListener('click', () => dlg.close());
+        ok.addEventListener('click', () => { cb.disabled = false; cb.checked = true; btn.textContent = '再看一次'; sync(); dlg.close(); });
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        dlg.addEventListener('close', () => dlg.remove());
+        document.body.append(dlg);
+        dlg.showModal();
+      };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); openReader(); });
       cb.addEventListener('change', sync);
-      return { cb, node: el('div', { class: 'lt-read' },
-        el('div', { class: 'lt-read-head' }, el('label', { class: 'lt-agree', title: '請先點「點此閱讀」' }, cb, el('span', { text: label })), btn),
-        panel) };
+      const node = el('div', { class: 'lt-read' },
+        el('div', { class: 'lt-read-head' }, el('label', { class: 'lt-agree' }, cb, el('span', { text: label })), btn));
+      node.addEventListener('click', () => { if (cb.disabled) openReader(); });   // 還沒讀過：點整排都會打開
+      return { cb, node };
     };
     const send = el('button', { type: 'submit', class: 'btn btn-orange', text: '送出登記', disabled: true });
     function sync() { send.disabled = !(rd1.cb.checked && rd2.cb.checked); }
-    const rd1 = readItem('lt-agree', '活動內容', secsOf(l).map(([title, body]) => el('section', null, el('h3', { text: title }), body)),
+    const rd1 = readItem('lt-agree', '活動內容', () => secsOf(l).map(([title, body]) => el('div', { class: 'lt-read-sec' }, el('h3', { text: title }), body)),
       '我已閱讀活動內容，確認登記資料正確；每人每場限登記一次。');
-    const rd2 = readItem('lt-agree2', '個資說明', [
+    const rd2 = readItem('lt-agree2', '個資說明', () => [
       el('p', { text: '富格停車辦理月租抽籤登記時會使用您的個人資料，依個人資料保護法第 8 條告知以下事項：' }),
       el('ol', { class: 'lt-privacy' }, PRIVACY.map(([a, d]) => el('li', null, el('strong', { text: a }), el('span', { text: d }))))],
       '我已閱讀並同意個資說明。');
