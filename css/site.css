@@ -815,3 +815,9 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-plate{display:flex;align-items:center;gap:10px}
 .lt-plate input{flex:1 1 0;min-width:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .lt-plate span{flex:0 0 auto;font-size:24px;font-weight:900;color:var(--navy)}
+
+/* 登記視窗：同意框和送出鈕之間留間距；車牌欄位不要拉太寬 */
+.lt-pop .lt-reg form .lt-agree{margin:18px 0 16px}
+.lt-pop .lt-plate{max-width:420px}
+.lt-pop .lt-reg form .btn[type=submit]{min-width:160px}
+@media (max-width:600px){.lt-pop .lt-reg form .btn[type=submit]{width:100%}}
