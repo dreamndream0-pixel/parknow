@@ -250,7 +250,7 @@
     editingApp = a;
     const m = memberById(a.user_id) || {};
     $('#ap-info').textContent = `${m.full_name || ''} ${m.phone || ''}｜${a.car_type} ${a.plate}`;
-    $('#af-lot').replaceChildren(...lots.map((l) => el('option', { value: l.id, text: l.name + (l.active ? (l.allow_monthly === false ? '（未開放月租）' : '') : '（暫停）') })));
+    $('#af-lot').replaceChildren(...lots.map((l) => el('option', { value: l.id, text: l.name + (l.active ? (l.allow_monthly === false ? '（月租走抽籤）' : '') : '（暫停）') })));
     $('#af-lot').value = a.lot_id;
     Fugo.hideMsg($('#af-msg'));
     $('#af-status').value = a.status === 'cancelled' ? 'pending' : a.status;
@@ -337,12 +337,12 @@
   function renderLots() {
     const body = $('#lt-body');
     if (!lots.length) return body.replaceChildren(el('tr', null, el('td', { colspan: 7, class: 'empty', text: '還沒有停車場' })));
-    const svc = (l) => [l.allow_temp !== false && '臨停', l.allow_monthly !== false && '月租', l.allow_car !== false && '汽車', l.allow_moto && '機車'].filter(Boolean).join('・');
+    const svc = (l) => [l.allow_temp !== false && '臨停', '月租', l.allow_car !== false && '汽車', l.allow_moto && '機車'].filter(Boolean).join('・');
     body.replaceChildren(...lots.map((l) => el('tr', null,
       el('td', { text: l.name }),
       el('td', { text: (l.city || '') + (l.district || '') || '—' }),
       el('td', { text: l.address || '—' }),
-      el('td', null, svc(l) || '—', l.active && l.allow_monthly === false ? el('div', null, el('span', { class: 'badge b-mute', text: '不開放申請' })) : null),
+      el('td', null, svc(l) || '—', l.active && l.allow_monthly === false ? el('div', null, el('span', { class: 'badge b-mute', text: '月租走抽籤' })) : null),
       el('td', null, l.lat != null && l.lng != null
         ? el('a', { href: Fugo.mapUrl(l.lat + ',' + l.lng), target: '_blank', rel: 'noopener noreferrer', text: '查看位置' })
         : el('span', { class: 'badge b-warn', text: '未設定' })),
@@ -427,7 +427,6 @@
     if (!rec.name) return Fugo.showMsg(box, 'err', '請填停車場名稱');
     if (!rec.city || !rec.district) return Fugo.showMsg(box, 'err', '請填城市和行政區（網站用來分區搜尋）');
     if (!rec.address) return Fugo.showMsg(box, 'err', '請填停車場地址，網站會用地址找出地圖位置');
-    if (!rec.allow_temp && !rec.allow_monthly) return Fugo.showMsg(box, 'err', '臨停、月租至少要勾一個');
     if (!rec.allow_car && !rec.allow_moto) return Fugo.showMsg(box, 'err', '汽車、機車至少要勾一個');
     // 地址沒改且已有位置就沿用，否則重新找位置
     let found = null;

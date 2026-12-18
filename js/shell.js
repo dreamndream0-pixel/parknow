@@ -231,7 +231,8 @@
     hours: l.hours || '24 小時',
     rate: l.rate || '依現場公告',
     temp: l.allow_temp !== false,
-    monthly: l.allow_monthly !== false,
+    monthly: true,                               // 每個停車場都會列在月租裡
+    monthlyApply: l.allow_monthly !== false,     // 是否開放免抽籤直接申請（關閉＝走抽籤登記）
     car: l.allow_car !== false,
     moto: Boolean(l.allow_moto),
     features: String(l.features || '').split(/[、,，\s]+/).filter(Boolean),

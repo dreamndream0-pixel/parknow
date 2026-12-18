@@ -28,7 +28,11 @@
     const q = lot.lat != null ? lot.lat + ',' + lot.lng : lot.mapQuery;
     $('#lot-map').setAttribute('src', Fugo.mapEmbed(q));
     $('#lot-go').href = Fugo.navUrl(lot);
-    if (!lot.monthly) $('#lot-apply').classList.add('hidden');
+    if (!lot.monthlyApply) {   // 沒開放直接申請的場，改帶去抽籤登記
+      const a = $('#lot-apply');
+      a.href = 'lottery.html';
+      a.lastChild.textContent = '月租抽籤登記';
+    }
 
     const row = (icon, label, value) => [
       el('dt', null, Fugo.icon(icon), el('span', { text: label })),

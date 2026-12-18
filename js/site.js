@@ -60,7 +60,9 @@
       el('div', { class: 'lc-actions' },
         el('a', { class: 'lc-go', href: Fugo.navUrl(lot), target: '_blank', rel: 'noopener noreferrer' }, Fugo.icon('nav'), el('span', { text: '導航' })),
         state.use === 'monthly'
-          ? el('a', { class: 'lc-apply', href: 'login.html?next=apply' }, Fugo.icon('calendar'), el('span', { text: '申請月租' }))
+          ? (lot.monthlyApply
+            ? el('a', { class: 'lc-apply', href: 'login.html?next=apply' }, Fugo.icon('calendar'), el('span', { text: '申請月租' }))
+            : el('a', { class: 'lc-apply', href: 'lottery.html' }, Fugo.icon('calendar'), el('span', { text: '月租抽籤' })))
           : null,
         el('a', { class: 'lc-more', href: 'lot.html?id=' + lot.id }, el('span', { text: '據點介紹' }), Fugo.icon('chev-r'))));
     $('#lc-list').replaceChildren(...shown.map((l) =>
