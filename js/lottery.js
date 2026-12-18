@@ -121,6 +121,7 @@
       ['登記方式', lines(l.reg_place)],
       ['抽籤日期', lines(l.draw_info)],
       ['票種與資格', lines(l.discount).concat(l.resident_image ? [el('figure', { class: 'lt-fig' }, el('button', { type: 'button', class: 'lt-thumb', 'aria-label': '放大居民票登記範圍圖', onclick: () => showImage(imgUrl(l.resident_image), '居民票登記範圍圖') }, el('img', { src: imgUrl(l.resident_image), alt: '居民票登記範圍圖', loading: 'lazy' })), el('figcaption', { text: '居民票登記範圍圖（點圖放大）' }))] : [])],
+      ['月租票使用期間', l.rent_start && l.rent_end ? [el('p', { text: l.rent_start.replace(/-/g, '/') + ' 起至 ' + l.rent_end.replace(/-/g, '/') + ' 止' })] : []],
       ['月租費率', lines(l.fee)],
       ['抽籤規則與注意事項', lines(l.rules)],
       ['地點與聯絡訊息', lines(l.contact).concat(l.lot_id ? [el('p', null, el('a', { href: 'lot.html?id=' + l.lot_id, text: '查看停車場位置與導航' }))] : [])],
