@@ -408,7 +408,7 @@
         // 還沒繳費：合約建好前顯示「資料建立中」，後台開放後才出現繳費連結
         r.status !== 'ended' && r.payment_status !== 'paid'
           ? (/^https:\/\//.test(r.pay_url || '')
-            ? el('a', { class: 'btn btn-orange btn-sm', href: r.pay_url, target: '_blank', rel: 'noopener noreferrer', text: '前往繳費' })
+            ? el('a', { class: 'btn btn-pay btn-sm', href: r.pay_url, target: '_blank', rel: 'noopener noreferrer', text: '前往繳費' })
             : el('span', { class: 'pay-wait', text: '資料建立中…' }))
           : null);
     }));
