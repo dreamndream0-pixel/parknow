@@ -149,7 +149,7 @@
   }
   ['#rt-search', '#rt-lot', '#rt-filter'].forEach((s) => $(s).addEventListener('input', renderRentals));
 
-  const PAY_URL = 'https://monthlyrental.utaggo.com.tw/?openExternalBrowser=1';   // 預設的繳費平台連結
+  const PAY_URL = 'https://monthlyrental.utaggo.com.tw/search';   // 預設的繳費平台連結
   function openRental(r, prefill) {
     editingRental = r || null;
     const d = r || prefill || {};
