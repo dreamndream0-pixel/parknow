@@ -343,3 +343,5 @@ dialog[open] .dlg-head,dialog[open] .dlg-foot{flex:0 0 auto}
 dialog[open] .dlg-body{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 dialog[open] .dlg-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 @media (max-height:560px){dialog[open] .dlg-head{padding-top:12px;padding-bottom:12px}dialog[open] .dlg-foot{padding-top:10px}}
+
+dialog[open]{max-height:calc(var(--app-h, 100dvh) - 24px)}

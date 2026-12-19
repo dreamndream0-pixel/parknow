@@ -214,3 +214,15 @@
 
   window.Fugo = Fugo;
 })();
+
+// 把手機「實際看得到的高度」記到 --app-h，懸浮視窗用它決定最高高度（舊手機不認得 dvh 時也準）
+(function () {
+  var set = function () {
+    var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    if (h) document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+  };
+  set();
+  window.addEventListener('resize', set);
+  window.addEventListener('orientationchange', set);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', set);
+})();
