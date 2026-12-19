@@ -335,3 +335,11 @@ h1,h2{font-family:'Noto Serif TC','Noto Sans TC',serif;letter-spacing:.04em}
 
 .btn-pay{background:#16a34a;border-color:#16a34a;color:#fff}
 .btn-pay:hover{background:#12813b;border-color:#12813b;color:#fff}
+
+/* 所有懸浮視窗：高度不超過手機實際可視範圍，內容在中間捲動，底部按鈕永遠看得到 */
+dialog[open]{display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden}
+dialog[open] > form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+dialog[open] .dlg-head,dialog[open] .dlg-foot{flex:0 0 auto}
+dialog[open] .dlg-body{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+dialog[open] .dlg-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+@media (max-height:560px){dialog[open] .dlg-head{padding-top:12px;padding-bottom:12px}dialog[open] .dlg-foot{padding-top:10px}}
