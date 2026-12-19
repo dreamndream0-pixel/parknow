@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220c">
+<link rel="stylesheet" href="css/style.css?v=20261220d">
 </head>
 <body>
 <header class="topbar">
@@ -21,28 +21,28 @@
       <img src="assets/logo.png" alt="">
       <span class="brand-text"><span class="brand-zh">富格<em>停車</em></span><span class="brand-en">FUGO <em>PARKING</em></span></span>
     </a>
-    <button class="app-menu-btn" id="app-menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="app-menu"><span></span><span></span><span></span></button>
-    <nav class="app-menu hidden" id="app-menu" aria-label="選單">
-      <div class="app-menu-who" id="who"></div>
-      <a href="index.html">回首頁</a>
-      <div class="app-menu-group">停車據點</div>
-      <a class="sub" href="index.html#find">地圖找車位</a>
-      <a class="sub" href="lots.html">據點列表</a>
-      <div class="app-menu-group">月租服務</div>
-      <a class="sub" href="lottery.html">抽籤登記</a>
-      <a class="sub" href="#apply">月租申請</a>
-      <a class="sub" href="#apps">進度查詢</a>
-      <div class="app-menu-sep"></div>
-      <a href="news.html">最新消息</a>
-      <a href="about.html">關於富格</a>
-      <a href="cooperation.html">合作洽詢</a>
-      <a href="contact.html">聯絡我們</a>
-      <div class="app-menu-sep"></div>
-      <a class="hidden" id="admin-link" href="admin.html">管理後台</a>
-      <button id="btn-logout" type="button">登出</button>
-    </nav>
+    <button class="app-menu-btn" id="dr-open" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   </div>
 </header>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="服務選單" aria-hidden="true">
+  <div class="dr-head">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span class="brand-text"><span class="brand-zh">富格<em>停車</em></span><span class="brand-en">FUGO PARKING</span></span></a>
+    <button type="button" class="dr-close" aria-label="關閉選單"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dr-body">
+      <a class="dr-row dr-member" href="index.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg><span>回首頁</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+      <div class="dr-group"><button type="button" class="dr-row" aria-expanded="true" aria-controls="dg-park"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 17V7h3a3 3 0 0 1 0 6h-3"/></svg><span>停車據點</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button><ul class="dr-sub" id="dg-park"><li><a href="index.html#find">地圖找車位</a></li><li><a href="lots.html">據點列表</a></li></ul></div>
+      <div class="dr-group"><button type="button" class="dr-row" aria-expanded="true" aria-controls="dg-calendar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3"/></svg><span>月租服務</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button><ul class="dr-sub" id="dg-calendar"><li><a href="lottery.html">抽籤登記</a></li><li><a href="#apply">月租申請</a></li><li><a href="#apps">進度查詢</a></li></ul></div>
+      <a class="dr-row" href="news.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10v4h3l8 4.5v-13L6 10zM17.5 9a4 4 0 0 1 0 6M6 14l1.2 5h2.3"/></svg><span>最新消息</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="dr-row" href="about.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.01"/></svg><span>關於富格</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="dr-row" href="cooperation.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg><span>合作洽詢</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="dr-row" href="contact.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>聯絡我們</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="dr-row hidden" id="admin-link" href="admin.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>管理後台</span><svg class="ico dr-chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a>
+      <button class="dr-row" id="btn-logout" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span>登出</span></button>
+      <div class="dr-who" id="who"></div>
+  </div>
+</aside>
 
 <main class="app-main">
   <div class="wrap">
@@ -171,9 +171,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261220c"></script>
+<script src="js/config.js?v=20261220d"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261220c"></script>
-<script src="js/member.js?v=20261220c"></script>
+<script src="js/common.js?v=20261220d"></script>
+<script src="js/member.js?v=20261220d"></script>
 </body>
 </html>

@@ -248,18 +248,44 @@
     if (toApps && $('#apps')) $('#apps').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   document.querySelectorAll('#member-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  // 選單裡的「月租申請／進度查詢」是同一頁的分頁：切過去並收起選單
-  window.addEventListener('hashchange', () => {
-    const name = location.hash.slice(1);
-    if (!['apply', 'apps', 'lottery', 'rentals'].includes(name) || $('#member-area').classList.contains('hidden')) return;
-    setTab(name);
-    const menu = $('#app-menu'), btn = $('#app-menu-btn');
-    if (menu) menu.classList.add('hidden');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  });
-  document.querySelectorAll('#app-menu a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
-    if (location.hash === a.getAttribute('href')) window.dispatchEvent(new Event('hashchange'));   // 已經在這個分頁也要收起選單
-  }));
+  // 側邊選單（樣式和網站其他頁面的選單一樣）
+  const drawer = $('#drawer'), scrim = $('#scrim'), drBtn = $('#dr-open');
+  function openDrawer() {
+    scrim.hidden = false;
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock');
+    void drawer.offsetWidth;
+    drawer.classList.add('open'); scrim.classList.add('on');
+    drBtn.setAttribute('aria-expanded', 'true');
+    drawer.querySelector('.dr-close').focus();
+  }
+  function closeDrawer() {
+    if (!drawer.classList.contains('open')) return;
+    drawer.classList.remove('open'); scrim.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lock');
+    drBtn.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { if (!scrim.classList.contains('on')) scrim.hidden = true; }, 260);
+  }
+  if (drawer && scrim && drBtn) {
+    drBtn.addEventListener('click', openDrawer);
+    drawer.querySelector('.dr-close').addEventListener('click', closeDrawer);
+    scrim.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+    drawer.querySelectorAll('.dr-group > .dr-row').forEach((b) => b.addEventListener('click', () => {
+      const o = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(o));
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !o;
+    }));
+    drawer.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (!a) return;
+      closeDrawer();
+      // 「月租申請／進度查詢」是同一頁的分頁：直接切過去
+      const h = a.getAttribute('href');
+      if (h.charAt(0) === '#') { e.preventDefault(); setTab(h.slice(1)); }
+    });
+  }
 
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');

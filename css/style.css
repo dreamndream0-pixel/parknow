@@ -355,3 +355,51 @@ dialog[open]{max-height:calc(var(--app-h, 100dvh) - 24px)}
 .app-menu-group{padding:12px 14px 4px;font-size:13px;font-weight:700;color:var(--muted)}
 .app-menu a.sub{padding:10px 14px 10px 28px;font-weight:500}
 .app-menu-sep{height:1px;margin:4px 8px;background:var(--line)}
+
+/* 會員中心側邊選單：和網站其他頁面的選單同一個樣子 */
+body.lock{overflow:hidden}
+.scrim{position:fixed;inset:0;z-index:90;background:rgba(15,24,42,.45);opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:100;width:min(420px,90vw);display:flex;flex-direction:column;background:#fff;box-shadow:-20px 0 50px rgba(15,24,42,.2);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dr-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 14px 22px;border-bottom:1px solid var(--line)}
+.dr-head .brand{color:var(--navy)}
+.dr-head .brand img{height:40px}
+.dr-head .brand-zh{font-size:21px}
+.dr-head .brand-en{color:var(--navy)}
+.dr-close{width:46px;height:46px;border:none;background:none;color:var(--navy);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.dr-close .ico{width:28px;height:28px;stroke-width:2.2}
+.dr-body{flex:1;overflow-y:auto;padding:26px 22px calc(20px + env(safe-area-inset-bottom,0px))}
+.dr-row{display:flex;align-items:center;gap:16px;width:100%;padding:18px 4px;border:none;border-top:1px solid var(--line);background:none;font:inherit;font-size:19px;font-weight:700;color:var(--navy);text-decoration:none;cursor:pointer;text-align:left}
+.dr-row.hidden{display:none}
+.dr-row > .ico:first-child{width:28px;height:28px;stroke-width:1.7}
+.dr-row span{flex:1}
+.dr-chev{width:22px;height:22px;color:var(--navy);transition:transform .25s}
+.dr-group .dr-row[aria-expanded="true"] .dr-chev{transform:rotate(180deg)}
+.dr-sub{list-style:none;margin:0;padding:0 0 10px 48px}
+.dr-sub a{display:block;padding:9px 0;font-size:17px;font-weight:500;color:var(--navy);text-decoration:none}
+.dr-sub a:hover{color:var(--orange)}
+.dr-body > .dr-member{border-top:none;color:var(--orange)}
+.dr-body > .dr-member .dr-chev{color:var(--navy)}
+.dr-who{padding:10px 4px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-who:empty{display:none}
+@media (max-width:860px){
+  .drawer{width:min(270px,72vw)}
+  .dr-head{padding:6px 8px 6px 12px}
+  .dr-head .brand{gap:8px}
+  .dr-head .brand img{height:22px}
+  .dr-head .brand-zh{font-size:12px;letter-spacing:2px}
+  .dr-head .brand-en{font-size:7px;letter-spacing:2px}
+  .dr-close{width:30px;height:30px}
+  .dr-close .ico{width:16px;height:16px}
+  .dr-body{padding:12px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .dr-row{font-size:12px;padding:8px 2px;gap:8px}
+  .dr-row > .ico:first-child{width:14px;height:14px}
+  .dr-chev{width:12px;height:12px}
+  .dr-sub{padding:0 0 5px 22px}
+  .dr-sub a{font-size:11px;padding:4px 0}
+  .dr-who{font-size:10px;padding-top:8px}
+}
+
+.dr-head .brand-text{line-height:1.3}
