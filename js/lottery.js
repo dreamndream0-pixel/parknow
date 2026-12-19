@@ -106,8 +106,8 @@
     fill(root, 
       el('h1', { class: 'bar-title', text: '抽籤登記' }),
       el('p', { class: 'lt-lead', text: '月租車位登記人數超過車位數時，以公開抽籤決定。請在登記期間內完成線上登記。' }),
-      areaBar,
       bar,
+      areaBar,
       el('p', { class: 'lt-count', text: (fDist || fCity ? (fCity + fDist) + ' ' : '') + '目前共有 ' + openN + ' 項開放中的抽籤活動' }),
       shown.length
         ? el('ul', { class: 'lt-list' }, shown.map((l) => card(l, counts[l.id])))
