@@ -185,7 +185,7 @@
   helpTab.addEventListener('click', openSheet);
   document.body.append(el('nav', { class: 'tabbar', 'aria-label': '快速選單' },
     tab('find', 'pin', '找車位', page === 'find' ? '#find' : 'index.html#find'),
-    tab('monthly', 'calendar', '月租', 'login.html?next=apply'),
+    tab('monthly', 'calendar', '月租', 'lottery.html'),
     tab('news', 'megaphone', '消息', 'news.html'),
     helpTab));
   document.body.classList.add('has-tabbar');
