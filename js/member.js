@@ -257,18 +257,45 @@
     await Promise.all([loadLots(), loadApps(), loadRentals(), loadLottery()]);
   }
 
+  // 停車場全部列出：免抽籤的可以直接申請；要抽籤的帶去抽籤登記
   async function loadLots() {
-    const { data, error } = await Fugo.client.from('fugo_lots').select('id, name').eq('active', true).eq('allow_monthly', true).order('sort_order');
-    if (error) return Fugo.showMsg(msg, 'err', Fugo.errText(error));
-    lots = data || [];
+    const [lotRes, lotteryRes] = await Promise.all([
+      Fugo.client.from('fugo_lots').select('id, name, allow_monthly').eq('active', true).order('sort_order'),
+      Fugo.client.from('fugo_lotteries').select('id, lot_id, reg_start, reg_end').eq('published', true),
+    ]);
+    if (lotRes.error) return Fugo.showMsg(msg, 'err', Fugo.errText(lotRes.error));
+    const now = Date.now();
+    const openLottery = {};   // 停車場 → 正在開放登記的抽籤活動
+    (lotteryRes.data || []).forEach((y) => {
+      if (y.lot_id && new Date(y.reg_start).getTime() <= now && now <= new Date(y.reg_end).getTime()) openLottery[y.lot_id] = y.id;
+    });
+    lots = (lotRes.data || []).map((l) => ({
+      ...l,
+      direct: l.allow_monthly !== false,
+      lotteryId: l.allow_monthly !== false ? null : openLottery[l.id] || null,
+    }));
     $('#ap-lot').replaceChildren(
       el('option', { value: '', text: '請選擇停車場' }),
-      ...lots.map((l) => el('option', { value: l.id, text: l.name })));
+      ...lots.map((l) => el('option', { value: l.id,
+        text: l.name + (l.direct ? '（免抽籤可直接月租）' : l.lotteryId ? '（開放登記抽籤中）' : '（需抽籤，目前未開放登記）') })));
+    lotHint();
   }
+  // 選到要抽籤的停車場：顯示說明與前往抽籤的按鈕，不能直接送出申請
+  function lotHint() {
+    const box = $('#ap-lot-hint');
+    const l = lots.find((x) => String(x.id) === $('#ap-lot').value);
+    const blocked = Boolean(l && !l.direct);
+    const btn = $('#form-apply').querySelector('[type=submit]');
+    if (btn) btn.disabled = blocked;
+    if (!box) return;
+    box.classList.toggle('hidden', !blocked);
+    if (!blocked) return box.replaceChildren();
+    box.replaceChildren(
+      el('p', { text: l.lotteryId ? '「' + l.name + '」的月租車位採抽籤，目前開放登記中，請到抽籤頁登記。' : '「' + l.name + '」的月租車位採抽籤，目前沒有開放登記，請留意最新消息。' }),
+      el('a', { class: 'btn btn-orange btn-sm', href: l.lotteryId ? 'lottery.html?id=' + l.lotteryId + '&reg=1' : 'lottery.html', text: l.lotteryId ? '前往抽籤登記' : '查看抽籤活動' }));
+  }
+  on('#ap-lot', 'change', lotHint);
 
-  // 送出前先跳出確認視窗，讓會員再核對一次資料，勾選確認後才真的送出
-  const dlgConfirm = $('#dlg-confirm');
-  const cfMsg = $('#cf-msg');
   let pending = null;
 
   on('#form-apply', 'submit', (e) => {
@@ -279,6 +306,8 @@
     const note = $('#ap-note').value.trim() || null;
     const car_type = $('#ap-type').value;
     if (!lot_id) return Fugo.showMsg(msg, 'err', '請選擇停車場');
+    const picked = lots.find((x) => x.id === lot_id);
+    if (picked && !picked.direct) return Fugo.showMsg(msg, 'err', '這個停車場的月租採抽籤，請到抽籤頁登記');
     if (!Fugo.isPlate(plate)) return Fugo.showMsg(msg, 'err', '車牌格式錯誤（例：ABC-1234）');
     if (start_date && start_date < Fugo.today()) return Fugo.showMsg(msg, 'err', '起租日不能早於今天');
     Fugo.hideMsg(msg);
@@ -314,6 +343,7 @@
     pending = null;
     dlgConfirm.close();
     $('#form-apply').reset();
+    lotHint();
     Fugo.toast('申請已送出，客服會盡快與您聯絡');
     setTab('apps');
     loadApps();

@@ -345,3 +345,7 @@ dialog[open] .dlg-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px
 @media (max-height:560px){dialog[open] .dlg-head{padding-top:12px;padding-bottom:12px}dialog[open] .dlg-foot{padding-top:10px}}
 
 dialog[open]{max-height:calc(var(--app-h, 100dvh) - 24px)}
+
+.lot-hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;border:1.5px solid #f3c98b;border-radius:10px;background:#fff7ea}
+.lot-hint p{flex:1 1 200px;margin:0;font-size:14px;line-height:1.7}
+.btn:disabled{opacity:.45;cursor:not-allowed}
