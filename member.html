@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220e">
+<link rel="stylesheet" href="css/style.css?v=20261220f">
 </head>
 <body>
 <header class="topbar">
@@ -85,6 +85,10 @@
           <h2>申請月租車位</h2>
           <p class="sub">送出後客服會與您聯絡確認車位與費用。</p>
           <form id="form-apply" novalidate>
+            <div class="grid2">
+              <div class="field"><label for="ap-city">縣市</label><select id="ap-city"><option value="">全部縣市</option></select></div>
+              <div class="field"><label for="ap-dist">地區</label><select id="ap-dist"><option value="">全部地區</option></select></div>
+            </div>
             <div class="grid2">
               <div class="field"><label for="ap-lot">停車場 <span class="req">*</span></label><select id="ap-lot" required></select></div>
               <div class="field"><label for="ap-type">車種</label><select id="ap-type"><option>汽車</option><option>機車</option></select></div>
@@ -171,9 +175,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261220e"></script>
+<script src="js/config.js?v=20261220f"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261220e"></script>
-<script src="js/member.js?v=20261220e"></script>
+<script src="js/common.js?v=20261220f"></script>
+<script src="js/member.js?v=20261220f"></script>
 </body>
 </html>

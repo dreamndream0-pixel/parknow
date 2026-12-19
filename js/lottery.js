@@ -70,6 +70,27 @@
         el('span', { class: 'lt-go' }, '查看詳情', Fugo.icon('chev-r'))));
   }
 
+  // 地區篩選：城市、行政區，預設「全部」
+  let fCity = '', fDist = '';
+  function areaFilter(all, redraw) {
+    const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+    const cities = uniq(all.map((l) => l.city));
+    if (fCity && !cities.includes(fCity)) fCity = '';
+    const dists = uniq(all.filter((l) => !fCity || l.city === fCity).map((l) => l.district));
+    if (fDist && !dists.includes(fDist)) fDist = '';
+    const sel = (label, value, items, all0, set) => {
+      const node = el('select', { 'aria-label': label },
+        el('option', { value: '', text: all0 }), items.map((t) => el('option', { value: t, text: t })));
+      node.value = value;
+      node.addEventListener('change', () => { set(node.value); redraw(); });
+      return node;
+    };
+    return el('div', { class: 'area-filter' },
+      el('span', { class: 'area-filter-label', text: '地區' }),
+      sel('城市', fCity, cities, '全部縣市', (v) => { fCity = v; fDist = ''; }),
+      sel('行政區', fDist, dists, '全部地區', (v) => { fDist = v; }));
+  }
+
   function renderList(all, counts) {
     const tabs = [['open', '開放登記中'], ['soon', '即將開始'], ['closed', '已截止']];
     const bar = el('div', { class: 'tabs3 lt-tabs', role: 'tablist', 'aria-label': '抽籤活動狀態' },
@@ -77,14 +98,17 @@
         type: 'button', role: 'tab', class: filter === k ? 'on' : null, 'aria-selected': String(filter === k), text: label,
         onclick: () => { filter = k; renderList(all, counts); },
       })));
-    const shown = all.filter((l) => phase(l) === filter)
+    const inArea = (l) => (!fCity || l.city === fCity) && (!fDist || l.district === fDist);
+    const areaBar = areaFilter(all, () => renderList(all, counts));
+    const shown = all.filter((l) => phase(l) === filter && inArea(l))
       .sort((a, b) => (filter === 'closed' ? new Date(b.reg_end) - new Date(a.reg_end) : new Date(a.reg_end) - new Date(b.reg_end)));
-    const openN = all.filter((l) => phase(l) === 'open').length;
+    const openN = all.filter((l) => phase(l) === 'open' && inArea(l)).length;
     fill(root, 
       el('h1', { class: 'bar-title', text: '抽籤登記' }),
       el('p', { class: 'lt-lead', text: '月租車位登記人數超過車位數時，以公開抽籤決定。請在登記期間內完成線上登記。' }),
+      areaBar,
       bar,
-      el('p', { class: 'lt-count', text: '目前共有 ' + openN + ' 項開放中的抽籤活動' }),
+      el('p', { class: 'lt-count', text: (fDist || fCity ? (fCity + fDist) + ' ' : '') + '目前共有 ' + openN + ' 項開放中的抽籤活動' }),
       shown.length
         ? el('ul', { class: 'lt-list' }, shown.map((l) => card(l, counts[l.id])))
         : el('p', { class: 'lt-empty', text: filter === 'open' ? '目前沒有開放登記的抽籤活動。' : filter === 'soon' ? '目前沒有即將開始的抽籤活動。' : '還沒有已截止的抽籤活動。' }));

@@ -298,7 +298,7 @@
   // 停車場全部列出：免抽籤的可以直接申請；要抽籤的帶去抽籤登記
   async function loadLots() {
     const [lotRes, lotteryRes] = await Promise.all([
-      Fugo.client.from('fugo_lots').select('id, name, allow_monthly').eq('active', true).order('sort_order'),
+      Fugo.client.from('fugo_lots').select('id, name, city, district, allow_monthly').eq('active', true).order('sort_order'),
       Fugo.client.from('fugo_lotteries').select('id, lot_id, reg_start, reg_end').eq('published', true),
     ]);
     if (lotRes.error) return Fugo.showMsg(msg, 'err', Fugo.errText(lotRes.error));
@@ -312,10 +312,28 @@
       direct: l.allow_monthly !== false,
       lotteryId: l.allow_monthly !== false ? null : openLottery[l.id] || null,
     }));
+    fillArea();
+    fillLots();
+  }
+  // 縣市／地區篩選：預設「全部」
+  const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'zh-Hant'));
+  function setOptions(node, first, items, keep) {
+    node.replaceChildren(el('option', { value: '', text: first }), ...items.map((t) => el('option', { value: t, text: t })));
+    node.value = items.includes(keep) ? keep : '';
+  }
+  function fillArea() {
+    const city = $('#ap-city'), dist = $('#ap-dist');
+    setOptions(city, '全部縣市', uniq(lots.map((l) => l.city)), city.value);
+    setOptions(dist, '全部地區', uniq(lots.filter((l) => !city.value || l.city === city.value).map((l) => l.district)), dist.value);
+  }
+  function fillLots() {
+    const city = $('#ap-city').value, dist = $('#ap-dist').value, keep = $('#ap-lot').value;
+    const shown = lots.filter((l) => (!city || l.city === city) && (!dist || l.district === dist));
     $('#ap-lot').replaceChildren(
-      el('option', { value: '', text: '請選擇停車場' }),
-      ...lots.map((l) => el('option', { value: l.id,
+      el('option', { value: '', text: shown.length ? '請選擇停車場' : '這個地區目前沒有停車場' }),
+      ...shown.map((l) => el('option', { value: l.id,
         text: l.name + (l.direct ? '（免抽籤可直接月租）' : l.lotteryId ? '（開放登記抽籤中）' : '（需抽籤，目前未開放登記）') })));
+    $('#ap-lot').value = shown.some((l) => String(l.id) === keep) ? keep : '';
     lotHint();
   }
   // 選到要抽籤的停車場：顯示說明與前往抽籤的按鈕，不能直接送出申請
@@ -335,6 +353,8 @@
       el('a', { class: 'btn btn-orange btn-sm', href: l.lotteryId ? 'lottery.html?id=' + l.lotteryId + '&reg=1' : 'lottery.html', text: l.lotteryId ? '前往抽籤登記' : '查看抽籤活動' }));
   }
   on('#ap-lot', 'change', lotHint);
+  on('#ap-city', 'change', () => { $('#ap-dist').value = ''; fillArea(); fillLots(); });
+  on('#ap-dist', 'change', fillLots);
 
   let pending = null;
 
@@ -383,7 +403,8 @@
     pending = null;
     dlgConfirm.close();
     $('#form-apply').reset();
-    lotHint();
+    fillArea();
+    fillLots();
     Fugo.toast('申請已送出，客服會盡快與您聯絡');
     setTab('apps');
     loadApps();
