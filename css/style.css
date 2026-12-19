@@ -349,3 +349,9 @@ dialog[open]{max-height:calc(var(--app-h, 100dvh) - 24px)}
 .lot-hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;border:1.5px solid #f3c98b;border-radius:10px;background:#fff7ea}
 .lot-hint p{flex:1 1 200px;margin:0;font-size:14px;line-height:1.7}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 會員中心選單：項目和外面的選單一致 */
+.app-menu{max-height:calc(var(--app-h, 100vh) - 90px);overflow-y:auto;min-width:240px}
+.app-menu-group{padding:12px 14px 4px;font-size:13px;font-weight:700;color:var(--muted)}
+.app-menu a.sub{padding:10px 14px 10px 28px;font-weight:500}
+.app-menu-sep{height:1px;margin:4px 8px;background:var(--line)}

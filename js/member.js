@@ -248,6 +248,18 @@
     if (toApps && $('#apps')) $('#apps').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   document.querySelectorAll('#member-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  // 選單裡的「月租申請／進度查詢」是同一頁的分頁：切過去並收起選單
+  window.addEventListener('hashchange', () => {
+    const name = location.hash.slice(1);
+    if (!['apply', 'apps', 'lottery', 'rentals'].includes(name) || $('#member-area').classList.contains('hidden')) return;
+    setTab(name);
+    const menu = $('#app-menu'), btn = $('#app-menu-btn');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+  document.querySelectorAll('#app-menu a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
+    if (location.hash === a.getAttribute('href')) window.dispatchEvent(new Event('hashchange'));   // 已經在這個分頁也要收起選單
+  }));
 
   async function openMemberArea() {
     $('#member-area').classList.remove('hidden');

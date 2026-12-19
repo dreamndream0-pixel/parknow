@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261220a">
+<link rel="stylesheet" href="css/style.css?v=20261220b">
 </head>
 <body>
 <header class="topbar">
@@ -24,9 +24,21 @@
     <button class="app-menu-btn" id="app-menu-btn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="app-menu"><span></span><span></span><span></span></button>
     <nav class="app-menu hidden" id="app-menu" aria-label="選單">
       <div class="app-menu-who" id="who"></div>
-      <a class="hidden" id="admin-link" href="admin.html">管理後台</a>
       <a href="index.html">回首頁</a>
+      <div class="app-menu-group">停車據點</div>
+      <a class="sub" href="index.html#find">地圖找車位</a>
+      <a class="sub" href="lots.html">據點列表</a>
+      <div class="app-menu-group">月租服務</div>
+      <a class="sub" href="lottery.html">抽籤登記</a>
+      <a class="sub" href="#apply">月租申請</a>
+      <a class="sub" href="#apps">進度查詢</a>
+      <div class="app-menu-sep"></div>
+      <a href="news.html">最新消息</a>
+      <a href="about.html">關於富格</a>
+      <a href="cooperation.html">合作洽詢</a>
       <a href="contact.html">聯絡我們</a>
+      <div class="app-menu-sep"></div>
+      <a class="hidden" id="admin-link" href="admin.html">管理後台</a>
       <button id="btn-logout" type="button">登出</button>
     </nav>
   </div>
@@ -159,9 +171,9 @@
   </form>
 </dialog>
 
-<script src="js/config.js?v=20261220a"></script>
+<script src="js/config.js?v=20261220b"></script>
 <script src="js/vendor/supabase-2.49.10.js"></script>
-<script src="js/common.js?v=20261220a"></script>
-<script src="js/member.js?v=20261220a"></script>
+<script src="js/common.js?v=20261220b"></script>
+<script src="js/member.js?v=20261220b"></script>
 </body>
 </html>
