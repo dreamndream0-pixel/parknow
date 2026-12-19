@@ -202,18 +202,8 @@
     const msg = el('div', { class: 'msg hidden', role: 'alert' });
 
     if (entry) {
-      const cancel = p === 'open' && entry.status === 'registered'
-        ? el('button', { type: 'button', class: 'btn btn-line lt-danger', text: '取消登記' })
-        : null;
-      if (cancel) cancel.addEventListener('click', async () => {
-        if (!confirm('確定要取消這場抽籤的登記？取消後若要再參加，需在登記期間內重新登記。')) return;
-        cancel.disabled = true;
-        const { error } = await Fugo.client.from('fugo_lottery_entries').delete().eq('id', entry.id);
-        if (error) { cancel.disabled = false; return Fugo.showMsg(msg, 'err', errText(error)); }
-        Fugo.toast('已取消登記');
-        renderReg(l, box);
-        renderRoster(l);
-      });
+      // 取消登記只能在會員中心「我的抽籤」操作
+      const canCancel = p === 'open' && entry.status === 'registered';
       fill(box, 
         el('h2', { text: '您的登記' }),
         el('dl', { class: 'lt-mine' },
@@ -222,12 +212,12 @@
           el('dt', { text: '車牌' }), el('dd', { text: entry.plate }),
           el('dt', { text: '登記時間' }), el('dd', { text: fmt(entry.created_at) }),
           el('dt', { text: '狀態' }), el('dd', null, el('span', { class: 'lt-badge lt-st-' + entry.status, text: STATUS[entry.status] || entry.status }))),
-        p === 'open' && cancel ? note('要更改車牌或票種，請先取消登記再重新登記。') : null,
+        canCancel ? note('要更改車牌、票種或取消登記，請到會員中心「我的抽籤」取消後重新登記。') : null,
         msg,
-        // 關閉和取消登記並排（視窗底部原本的「關閉」在這時隱藏）
-        cancel ? el('div', { class: 'lt-actions' },
+        // 關閉和前往會員中心並排（視窗底部原本的「關閉」在這時隱藏）
+        el('div', { class: 'lt-actions' },
           el('button', { type: 'button', class: 'btn btn-line', text: '關閉', onclick: () => { const d = box.closest('dialog'); if (d) d.close(); } }),
-          cancel) : null);
+          el('a', { class: 'btn btn-orange', href: 'member.html#lottery', text: '會員中心' })));
       return;
     }
     if (p === 'soon') return fill(box, el('h2', { text: '線上登記' }), note('尚未開始登記，請於 ' + fmt(l.reg_start) + ' 之後再來。'));
