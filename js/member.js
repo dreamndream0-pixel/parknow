@@ -324,7 +324,9 @@
     const l = lots.find((x) => String(x.id) === $('#ap-lot').value);
     const blocked = Boolean(l && !l.direct);
     const btn = $('#form-apply').querySelector('[type=submit]');
-    if (btn) btn.disabled = blocked;
+    if (btn) { btn.disabled = blocked; btn.classList.toggle('hidden', blocked); }
+    // 要抽籤的停車場：車種、車牌、起租日、備註都收起來，只留說明和前往抽籤的按鈕
+    ['#ap-type', '#ap-plate', '#ap-start', '#ap-note'].forEach((sel) => { const f = $(sel).closest('.field'); if (f) f.classList.toggle('hidden', blocked); });
     if (!box) return;
     box.classList.toggle('hidden', !blocked);
     if (!blocked) return box.replaceChildren();
