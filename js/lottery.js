@@ -119,6 +119,20 @@
   async function renderDetail(l, count) {
     const p = phase(l);
     document.title = l.title + '｜富格停車';
+    // 搜尋引擎用：每場活動有自己的標準網址與描述，才能被單獨搜尋到
+    const pageUrl = 'https://fugoparking.com/lottery.html?id=' + l.id;
+    const pageDesc = [l.title, '登記期間 ' + fmt(l.reg_start) + '～' + fmt(l.reg_end), quotaText(l), String(l.fee || '').replace(/\s*\n\s*/g, '、'), '富格停車線上抽籤登記，客服 0800-899-969。']
+      .filter(Boolean).join('｜').slice(0, 160);
+    const setMeta = (sel, attrs) => {
+      let m = document.head.querySelector(sel);
+      if (!m) { m = document.createElement(attrs.rel ? 'link' : 'meta'); document.head.append(m); }
+      Object.entries(attrs).forEach(([k, v]) => m.setAttribute(k, v));
+    };
+    setMeta('meta[name="description"]', { name: 'description', content: pageDesc });
+    setMeta('link[rel="canonical"]', { rel: 'canonical', href: pageUrl });
+    setMeta('meta[property="og:url"]', { property: 'og:url', content: pageUrl });
+    setMeta('meta[property="og:title"]', { property: 'og:title', content: l.title + '｜富格停車' });
+    setMeta('meta[property="og:description"]', { property: 'og:description', content: pageDesc });
     const box = el('div', { class: 'lt-reg', id: 'lt-reg' }, note('載入中…'));
     const secs = secsOf(l);
     fill(root, 
