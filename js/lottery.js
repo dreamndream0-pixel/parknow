@@ -11,6 +11,8 @@
   // 換掉內容；空的項目（null）直接略過，不然瀏覽器會把它印成「null」
   const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k != null && k !== false));
   const lotNo = (id) => String(id).padStart(4, '0');
+  // 抽籤辦法 PDF：assets/… 是網站內的檔案，其他是後台上傳的
+  const pdfHref = (l) => (/^assets\//.test(l.rules_pdf) ? l.rules_pdf : imgUrl(l.rules_pdf) + '?download=' + encodeURIComponent('抽籤辦法-' + l.place + '.pdf'));
   const imgUrl = (path) => Fugo.cfg.SUPABASE_URL + '/storage/v1/object/public/fugo-lottery/' + path;
   let filter = 'open';
   const quotaText = (l) => {
@@ -134,6 +136,9 @@
         el('button', { type: 'button', text: '登記抽籤', onclick: () => { popup('登記抽籤', box); renderReg(l, box); } }),
         el('button', { type: 'button', text: '登記名單', onclick: () => showRoster(l, false) }),
         el('button', { type: 'button', text: '抽籤結果', onclick: () => showRoster(l, true) })),
+      l.rules_pdf ? el('p', { class: 'lt-pdf' },
+        el('a', { class: 'btn btn-line', href: pdfHref(l), target: '_blank', rel: 'noopener', download: '抽籤辦法-' + l.place + '.pdf' },
+          Fugo.icon('list'), el('span', { text: '下載抽籤辦法（PDF）' }))) : null,
       el('ol', { class: 'lt-secs' }, secs.map(([title, body], i) => el('li', null,
         el('h2', null, el('span', { class: 'lt-num', text: String(i + 1) }), title),
         el('div', { class: 'lt-sec-body' }, body)))),

@@ -560,6 +560,20 @@
     showImg(imgBlobUrl);
   });
   $('#yf-img-del').addEventListener('click', () => { $('#yf-img').value = ''; imgPath = null; showImg(''); });
+  // 抽籤辦法 PDF：路徑是 assets/… 表示放在網站裡，其他是上傳到儲存空間的檔案
+  const pdfUrl = (path) => (/^assets\//.test(path) ? path : imgUrl(path));
+  let pdfPath = null;
+  function showPdf() {
+    $('#yf-pdf-box').classList.toggle('hidden', !pdfPath);
+    if (pdfPath) $('#yf-pdf-link').href = pdfUrl(pdfPath); else $('#yf-pdf-link').removeAttribute('href');
+  }
+  $('#yf-pdf').addEventListener('change', () => {
+    const f = $('#yf-pdf').files[0];
+    if (!f) return;
+    if (f.type !== 'application/pdf') { $('#yf-pdf').value = ''; return Fugo.showMsg($('#yf-msg'), 'err', '抽籤辦法請上傳 PDF 檔'); }
+    if (f.size > 10 * 1024 * 1024) { $('#yf-pdf').value = ''; return Fugo.showMsg($('#yf-msg'), 'err', 'PDF 請小於 10MB'); }
+  });
+  $('#yf-pdf-del').addEventListener('click', () => { $('#yf-pdf').value = ''; pdfPath = null; showPdf(); });
   let lotteries = [], lotteryCounts = {}, editingLottery = null, entriesOf = null, entries = [];
   // 後台輸入的時間一律當作台灣時間
   const toLocalInput = (iso) => {
@@ -629,6 +643,9 @@
     $('#yf-img').value = '';
     imgPath = l ? l.resident_image || null : null;
     showImg(imgPath ? imgUrl(imgPath) : '');
+    $('#yf-pdf').value = '';
+    pdfPath = l ? l.rules_pdf || null : null;
+    showPdf();
     $('#yf-del').classList.toggle('hidden', !l);
     Fugo.hideMsg($('#yf-msg'));
     $('#dlg-lottery').showModal();
@@ -692,10 +709,21 @@
       imgPath = path;
     }
     rec.resident_image = imgPath;
+    // 有選新的 PDF 就上傳
+    const pdfFile = $('#yf-pdf').files[0];
+    const oldPdf = editingLottery ? editingLottery.rules_pdf : null;
+    if (pdfFile) {
+      const path = 'rules/' + Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '.pdf';
+      const up = await db().storage.from('fugo-lottery').upload(path, pdfFile, { contentType: 'application/pdf', cacheControl: '3600' });
+      if (up.error) return Fugo.showMsg(box, 'err', 'PDF 上傳失敗：' + Fugo.errText(up.error));
+      pdfPath = path;
+    }
+    rec.rules_pdf = pdfPath;
     const q = editingLottery ? db().from('fugo_lotteries').update(rec).eq('id', editingLottery.id) : db().from('fugo_lotteries').insert(rec);
     const { error } = await q;
     if (error) return Fugo.showMsg(box, 'err', Fugo.errText(error));
     if (oldPath && oldPath !== imgPath) db().storage.from('fugo-lottery').remove([oldPath]).catch(() => {});   // 舊圖用不到了
+    if (oldPdf && oldPdf !== pdfPath && !/^assets\//.test(oldPdf)) db().storage.from('fugo-lottery').remove([oldPdf]).catch(() => {});
     $('#dlg-lottery').close();
     Fugo.toast(rec.published ? '抽籤活動已發布，網站馬上看得到' : '已存成下架狀態，網站不會顯示');
     loadLotteries();

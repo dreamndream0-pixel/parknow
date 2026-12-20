@@ -891,3 +891,8 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .area-filter{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .area-filter-label{flex:none;font-weight:700;color:var(--navy);font-size:15px}
 .area-filter select{flex:1 1 0;min-width:0;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px;color:var(--navy)}
+
+/* 下載抽籤辦法 */
+.lt-pdf{margin:-8px 0 22px}
+.lt-pdf .btn{display:inline-flex;align-items:center;gap:8px}
+.lt-pdf .ico{width:18px;height:18px}

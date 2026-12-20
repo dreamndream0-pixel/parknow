@@ -206,3 +206,6 @@ create trigger fugo_lottery_entry_no before insert on public.fugo_lottery_entrie
 -- fugo_lotteries 加 rent_start / rent_end / rent_fee；fugo_rentals 加 lottery_entry_id。
 -- 登記標成「中籤」→ 自動建立一筆未繳費月租；改回非中籤 → 還沒繳費的那筆自動收回。
 -- 完整內容見資料庫 migration fugo_lottery_won_to_rental。
+
+-- 抽籤辦法 PDF（migration fugo_lottery_rules_pdf）：欄位 rules_pdf 存 bucket 路徑（rules/…）或網站內路徑（assets/…）；
+-- bucket fugo-lottery 另允許 application/pdf、上限 10MB。
