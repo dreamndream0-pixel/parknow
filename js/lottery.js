@@ -165,6 +165,11 @@
     if (document.fonts && document.fonts.load) {
       try { await Promise.all([document.fonts.load('400 24px "Noto Sans TC"', '抽籤辦法'), document.fonts.load('700 24px "Noto Sans TC"', '抽籤辦法')]); } catch (e) { /* 用系統字型 */ }
     }
+    // 居民票範圍圖：先抓下來，等一下畫在「票種與資格」後面（抓不到就只出文字）
+    let fig = null;
+    if (l.resident_image) {
+      try { fig = await createImageBitmap(await (await fetch(imgUrl(l.resident_image))).blob()); } catch (e) { fig = null; }
+    }
     const pages = [];
     let cv, g, y;
     const newPage = () => {
@@ -208,6 +213,18 @@
       y += 16;
       put((NUM[i] || String(i + 1)) + '、' + title, { font: '700 27px ' + FONT, lh: 44, color: '#1f4f8f', keep: 3 });
       ps.forEach((p) => { put(p, { font: '400 24px ' + FONT, lh: 40, color: '#111', indent: 26 }); y += 4; });
+      if (title === '票種與資格' && fig) {
+        // 這一頁剩的空間夠（至少 420）就縮小放在同一頁，不夠才換頁
+        const room = H - 120 - y - 60;
+        if (room < 420) newPage();
+        const k = Math.min((W - M * 2 - 26) / fig.width, Math.min(760, H - 120 - y - 60) / fig.height, 1.6);
+        const w = Math.round(fig.width * k), h = Math.round(fig.height * k);
+        y += 10;
+        g.drawImage(fig, M + 26, y, w, h);
+        g.strokeStyle = '#c9d2e0'; g.lineWidth = 2; g.strokeRect(M + 26, y, w, h);
+        y += h + 10;
+        put('居民票登記範圍圖', { font: '400 20px ' + FONT, lh: 32, color: '#555', indent: 26 });
+      }
     });
     const d = new Date();
     const stamp = '下載日期：' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '　內容以官網最新公告為準';
