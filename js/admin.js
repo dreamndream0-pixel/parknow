@@ -620,7 +620,7 @@
     $('#yf-district').value = l ? l.district || '' : '';
     $('#yf-start').value = l ? toLocalInput(l.reg_start) : '';
     $('#yf-end').value = l ? toLocalInput(l.reg_end) : '';
-    [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result'], ['rules', 'rules']]
+    [['summary', 'summary'], ['regplace', 'reg_place'], ['draw', 'draw_info'], ['pay', 'pay_info'], ['discount', 'discount'], ['fee', 'fee'], ['contact', 'contact'], ['result', 'result'], ['rules', 'rules']]
       .forEach(([id, col]) => { $('#yf-' + id).value = l ? l[col] || '' : ''; });
     $('#yf-pub').value = !l || l.published ? '1' : '0';
     $('#yf-rstart').value = l ? l.rent_start || '' : '';
@@ -670,7 +670,7 @@
       city: txt('city'), district: txt('district'),
       reg_start: fromLocalInput($('#yf-start').value),
       reg_end: fromLocalInput($('#yf-end').value),
-      summary: txt('summary'), reg_place: txt('regplace'), draw_info: txt('draw'), discount: txt('discount'),
+      summary: txt('summary'), reg_place: txt('regplace'), draw_info: txt('draw'), pay_info: txt('pay'), discount: txt('discount'),
       fee: txt('fee'), contact: txt('contact'), result: txt('result'), rules: txt('rules'),
       rent_start: $('#yf-rstart').value || null, rent_end: $('#yf-rend').value || null, rent_fee: num('rfee'),
       published: $('#yf-pub').value === '1',
