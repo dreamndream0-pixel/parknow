@@ -160,7 +160,8 @@
 
   // ── 電腦版主選單：和手機選單一樣的子項目，做成下拉選單 ──
   function navDropdown(href, items, current) {
-    const top = document.querySelector('.ph-nav a[href="' + href + '"]');
+    // 首頁的主選單連到同一頁的區塊（#find、#monthly），所以多個可能的連結都要找
+    const top = [].concat(href).map((h) => document.querySelector('.ph-nav a[href="' + h + '"]')).filter(Boolean)[0];
     if (!top) return;
     const dd = el('span', { class: 'ph-dd' });
     const menu = el('span', { class: 'ph-dd-menu' }, items.map(([label, to]) => {
@@ -174,8 +175,8 @@
     if (current) top.setAttribute('aria-current', 'page');
     dd.append(top, menu);
   }
-  navDropdown('lots.html', [['地圖找車位', page === 'find' ? '#find' : 'index.html#find'], ['據點列表', 'lots.html']]);
-  navDropdown('monthly.html', [['抽籤登記', 'lottery.html'], ['月租申請', 'login.html?next=apply'], ['進度查詢', 'login.html?next=apps'], ['申請流程', 'monthly.html']], page === 'monthly');
+  navDropdown(['lots.html', '#find'], [['地圖找車位', page === 'find' ? '#find' : 'index.html#find'], ['據點列表', 'lots.html']]);
+  navDropdown(['monthly.html', '#monthly'], [['抽籤登記', 'lottery.html'], ['月租申請', 'login.html?next=apply'], ['進度查詢', 'login.html?next=apps'], ['申請流程', 'monthly.html']], page === 'monthly');
   navDropdown('contact.html', [['聯絡我們', 'contact.html'], ['線上客服', openSheet]]);
 
   // ── 手機底部列 ──
