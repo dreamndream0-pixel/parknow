@@ -59,6 +59,12 @@ Deno.serve(async (req) => {
   if (!t.ok) return json({ ok: false, reason: "query_error" }, 500);
   const targets: Target[] = await t.json();
 
+  // 中籤通知要帶上這場活動填的「繳費期限」
+  let payInfo = "";
+  if (kind === "won") {
+    const p = await fetch(`${url}/rest/v1/fugo_lotteries?id=eq.${lotteryId}&select=pay_info`, { headers: sHeaders });
+    if (p.ok) payInfo = String((await p.json())[0]?.pay_info || "").trim();
+  }
   const out = { ok: true, total: targets.length, sent: 0, skipped: 0, no_line: 0, failed: 0 };
   for (const x of targets) {
     if (x.already_sent && !body.resend) { out.skipped++; continue; }
@@ -67,6 +73,7 @@ Deno.serve(async (req) => {
       const text = kind === "won"
         ? `【富格停車】抽籤結果通知\n恭喜您中籤（正取）！\n\n活動：${x.title}\n籤號：${String(x.no ?? "").padStart(4, "0")}\n車牌：${x.plate}` +
           (x.start_date && x.end_date ? `\n月租期間：${ymd(x.start_date)}～${ymd(x.end_date)}` : "") +
+          (payInfo ? `\n\n繳費期限：\n${payInfo}` : "") +
           `\n\n繳費資料建立好之後會再通知您，也可以登入會員中心「我的月租車位」查看：\n${MEMBER_URL}#rentals`
         : `【富格停車】月租繳費通知\n您的月租車位已經可以繳費。\n\n停車場：${x.title}\n車牌：${x.plate}\n月租金：${money(x.fee)}／月\n租期：${ymd(x.start_date)}～${ymd(x.end_date)}` +
           `\n\n請登入會員中心「我的月租車位」，按「前往繳費」：\n${MEMBER_URL}#rentals`;
