@@ -11,8 +11,6 @@
   // 換掉內容；空的項目（null）直接略過，不然瀏覽器會把它印成「null」
   const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k != null && k !== false));
   const lotNo = (id) => String(id).padStart(4, '0');
-  // 抽籤辦法 PDF：assets/… 是網站內的檔案，其他是後台上傳的
-  const pdfHref = (l) => (/^assets\//.test(l.rules_pdf) ? l.rules_pdf : imgUrl(l.rules_pdf) + '?download=' + encodeURIComponent('抽籤辦法-' + l.place + '.pdf'));
   const imgUrl = (path) => Fugo.cfg.SUPABASE_URL + '/storage/v1/object/public/fugo-lottery/' + path;
   let filter = 'open';
   const quotaText = (l) => {
@@ -136,9 +134,9 @@
         el('button', { type: 'button', text: '登記抽籤', onclick: () => { popup('登記抽籤', box); renderReg(l, box); } }),
         el('button', { type: 'button', text: '登記名單', onclick: () => showRoster(l, false) }),
         el('button', { type: 'button', text: '抽籤結果', onclick: () => showRoster(l, true) })),
-      l.rules_pdf ? el('p', { class: 'lt-pdf' },
-        el('a', { class: 'btn btn-line', href: pdfHref(l), target: '_blank', rel: 'noopener', download: '抽籤辦法-' + l.place + '.pdf' },
-          Fugo.icon('list'), el('span', { text: '下載抽籤辦法（PDF）' }))) : null,
+      el('p', { class: 'lt-pdf' },
+        el('button', { type: 'button', class: 'btn btn-line', onclick: (e) => downloadPdf(l, e.currentTarget) },
+          Fugo.icon('list'), el('span', { text: '下載抽籤辦法（PDF）' }))),
       el('ol', { class: 'lt-secs' }, secs.map(([title, body], i) => el('li', null,
         el('h2', null, el('span', { class: 'lt-num', text: String(i + 1) }), title),
         el('div', { class: 'lt-sec-body' }, body)))),
@@ -147,6 +145,117 @@
   }
 
   // 活動內容各段（空的不顯示）
+  // ── 抽籤辦法 PDF：按下去時用目前的活動內容即時產生，所以永遠和網頁同步 ──
+  function pdfSections(l) {
+    const txt = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    return [
+      ['登記時間', [fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止']],
+      ['登記方式', txt(l.reg_place)],
+      ['抽籤日期', txt(l.draw_info)],
+      ['票種與資格', (quotaText(l) ? ['名額：' + quotaText(l)] : []).concat(txt(l.discount))],
+      ['月租票使用期間', l.rent_start && l.rent_end ? [l.rent_start.replace(/-/g, '/') + ' 起至 ' + l.rent_end.replace(/-/g, '/') + ' 止'] : []],
+      ['月租費率', txt(l.fee)],
+      ['抽籤規則與注意事項', txt(l.rules)],
+      ['個人資料告知事項', PRIVACY.map(([a, d]) => a + '：' + d)],
+      ['地點與聯絡訊息', txt(l.contact).concat(['富格停車 FUGO PARKING　客服專線 0800-899-969　官網 https://fugoparking.com/'])],
+    ].filter((x) => x[1].length);
+  }
+  async function buildPdf(l) {
+    const W = 1240, H = 1754, M = 112, FONT = '"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+    if (document.fonts && document.fonts.load) {
+      try { await Promise.all([document.fonts.load('400 24px "Noto Sans TC"', '抽籤辦法'), document.fonts.load('700 24px "Noto Sans TC"', '抽籤辦法')]); } catch (e) { /* 用系統字型 */ }
+    }
+    const pages = [];
+    let cv, g, y;
+    const newPage = () => {
+      cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.textBaseline = 'top';
+      g.fillStyle = '#1b2a4a'; g.font = '700 24px ' + FONT; g.fillText('富格停車 FUGO PARKING', M, 70);
+      g.font = '400 20px ' + FONT; g.fillStyle = '#555';
+      const t = '停車場公告'; g.fillText(t, W - M - g.measureText(t).width, 73);
+      g.fillStyle = '#1f4f8f'; g.fillRect(M, 108, W - M * 2, 5);
+      pages.push(cv); y = 140;
+    };
+    // 換行：中文逐字斷，英數字和網址不拆開，標點不放行首
+    const wrap = (text, width) => {
+      const tokens = text.match(/[\x21-\x7e]+|[\s\S]/g) || [];
+      const out = []; let line = '';
+      tokens.forEach((tk) => {
+        if (line && g.measureText(line + tk).width > width && !/^[，。、；：！？）」』％]/.test(tk)) { out.push(line); line = tk.trim() ? tk : ''; } else line += tk;
+      });
+      if (line) out.push(line);
+      return out;
+    };
+    const put = (text, o) => {
+      g.font = o.font;
+      const ls = wrap(text, W - M * 2 - (o.indent || 0));
+      if (y + (o.keep || ls.length) * o.lh > H - 120) newPage();
+      g.font = o.font; g.fillStyle = o.color;
+      ls.forEach((s) => {
+        if (y + o.lh > H - 120) { newPage(); g.font = o.font; g.fillStyle = o.color; }
+        const x = o.center ? (W - g.measureText(s).width) / 2 : M + (o.indent || 0);
+        g.fillText(s, x, y); y += o.lh;
+      });
+    };
+    newPage();
+    put(l.title, { font: '700 36px ' + FONT, lh: 52, color: '#1b2a4a', center: true });
+    put('月票登記及抽籤作業辦法', { font: '700 36px ' + FONT, lh: 52, color: '#1b2a4a', center: true });
+    y += 14;
+    const NUM = '一二三四五六七八九十';
+    pdfSections(l).forEach(([title, ps], i) => {
+      y += 16;
+      put((NUM[i] || String(i + 1)) + '、' + title, { font: '700 27px ' + FONT, lh: 44, color: '#1f4f8f', keep: 3 });
+      ps.forEach((p) => { put(p, { font: '400 24px ' + FONT, lh: 40, color: '#111', indent: 26 }); y += 4; });
+    });
+    const d = new Date();
+    const stamp = '下載日期：' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '　內容以官網最新公告為準';
+    pages.forEach((c, i) => {
+      const x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '400 19px ' + FONT; x.fillStyle = '#666';
+      x.fillRect(M, H - 96, W - M * 2, 1);
+      x.fillText(stamp, M, H - 84);
+      const n = '第 ' + (i + 1) + ' / ' + pages.length + ' 頁'; x.fillText(n, W - M - x.measureText(n).width, H - 84);
+    });
+    // 把每頁圖片包成 PDF（A4，每頁一張 JPEG）
+    const enc = new TextEncoder();
+    const parts = [], offsets = [];
+    let size = 0;
+    const add = (v) => { const u = typeof v === 'string' ? enc.encode(v) : v; parts.push(u); size += u.length; };
+    const obj = (n, body) => { offsets[n] = size; add(n + ' 0 obj\n'); body(); add('\nendobj\n'); };
+    add('%PDF-1.4\n');
+    const kids = pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ');
+    obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+    obj(2, () => add('<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>'));
+    pages.forEach((c, i) => {
+      const bin = atob(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
+      const jpg = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) jpg[k] = bin.charCodeAt(k);
+      const p = 3 + i * 3, content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+      obj(p, () => add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>'));
+      obj(p + 1, () => add('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'));
+      obj(p + 2, () => { add('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); add(jpg); add('\nendstream'); });
+    });
+    const total = 2 + pages.length * 3, xref = size;
+    let table = 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+    for (let n = 1; n <= total; n++) table += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
+    add(table + 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  async function downloadPdf(l, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const url = URL.createObjectURL(await buildPdf(l));
+      const a = el('a', { href: url, download: '抽籤辦法-' + l.place + '.pdf' });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {
+      Fugo.toast('PDF 產生失敗，請換個瀏覽器再試');
+    }
+    if (btn) btn.disabled = false;
+  }
+
   function secsOf(l) {
     return [
       ['登記時間', [el('p', { text: fmt(l.reg_start) + ' 起至 ' + fmt(l.reg_end) + ' 止' })]],
