@@ -292,3 +292,6 @@ select * from (values
   ('大墩文化中心停車場', '台中市西區英才路600號', '大墩文化中心 停車場', 2)
 ) v(name, address, map_query, sort_order)
 where not exists (select 1 from public.fugo_lots);
+
+-- 2026-12-21：fugo_lots 新增 place_id（Google 地圖地點 ID），首頁卡片用它顯示 Google 地圖上的照片
+-- alter table public.fugo_lots add column if not exists place_id text;

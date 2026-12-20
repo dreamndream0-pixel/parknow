@@ -133,6 +133,29 @@
   };
   Fugo.fallbackMap = leafletMap;
 
+  // ── Google 地圖上的地點照片（首頁卡片用）──
+  // 只用後台設定的地點 ID 去拿，不用名稱搜尋，避免拿到同地址其他業者的照片。
+  // 回傳 { url, by } 或 null；同一個地點在這次瀏覽中只問一次。
+  const photoCache = {};
+  Fugo.placePhoto = function (placeId) {
+    const key = ((window.FUGO_CONFIG || {}).GOOGLE_MAPS_KEY || '').trim();
+    if (!key || !placeId) return Promise.resolve(null);
+    if (!photoCache[placeId]) {
+      photoCache[placeId] = loadGoogle(key)
+        .then((gm) => gm.importLibrary('places'))
+        .then(async ({ Place }) => {
+          const place = new Place({ id: placeId, requestedLanguage: 'zh-TW' });
+          await place.fetchFields({ fields: ['photos'] });
+          const ph = (place.photos || [])[0];
+          if (!ph) return null;
+          const a = (ph.authorAttributions || [])[0];
+          return { url: ph.getURI({ maxWidth: 480, maxHeight: 480 }), by: a ? a.displayName : '' };
+        })
+        .catch(() => null);
+    }
+    return photoCache[placeId];
+  };
+
   // ── 地址 → 座標（後台新增停車場用）──
   // 有 Google 金鑰先用 Google Geocoding（台灣門牌最準），失敗再用 OpenStreetMap 的 Nominatim。
   // 回傳 { lat, lng, label, src } 或 null；只接受台灣範圍內的結果。

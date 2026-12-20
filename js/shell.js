@@ -228,6 +228,7 @@
     city: l.city || '台中市',
     district: l.district || '',
     address: l.address || '',
+    placeId: l.place_id || null,
     mapQuery: l.map_query || (l.lat != null ? l.lat + ',' + l.lng : l.name),
     lat: l.lat == null ? null : Number(l.lat),
     lng: l.lng == null ? null : Number(l.lng),

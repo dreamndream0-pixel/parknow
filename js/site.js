@@ -51,11 +51,26 @@
       return;
     }
     const lot = current;
+    // Google 地圖上的照片：拿到才顯示，點了開 Google 地圖
+    const photo = el('a', { class: 'lc-photo', href: Fugo.navUrl(lot), target: '_blank', rel: 'noopener noreferrer', 'aria-label': lot.name + ' 的 Google 地圖照片' });
+    photo.hidden = true;
+    if (lot.placeId && Fugo.placePhoto) {
+      Fugo.placePhoto(lot.placeId).then((ph) => {
+        if (!ph || current !== lot) return;
+        const img = el('img', { src: ph.url, alt: lot.name, referrerpolicy: 'strict-origin-when-cross-origin' });
+        img.addEventListener('error', () => { photo.hidden = true; });
+        photo.replaceChildren(img, el('small', { text: (ph.by ? ph.by + '・' : '') + 'Google 地圖' }));
+        photo.hidden = false;
+      });
+    }
     main.replaceChildren(
-      el('div', { class: 'lc-title' },
-        el('h3', { text: lot.name }),
-        el('span', { text: lot.city + lot.district })),
-      lot.address ? el('p', { class: 'lc-addr', text: lot.address }) : null,
+      el('div', { class: 'lc-head' },
+        el('div', { class: 'lc-head-txt' },
+          el('div', { class: 'lc-title' },
+            el('h3', { text: lot.name }),
+            el('span', { text: lot.city + lot.district })),
+          lot.address ? el('p', { class: 'lc-addr', text: lot.address }) : null),
+        photo),
       el('div', { class: 'lc-tags' }, Fugo.lotTags(lot).map((t) => el('span', { class: 'chip', text: t }))),
       el('div', { class: 'lc-actions' },
         el('a', { class: 'lc-go', href: Fugo.navUrl(lot), target: '_blank', rel: 'noopener noreferrer' }, Fugo.icon('nav'), el('span', { text: '導航' })),
