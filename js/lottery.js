@@ -205,7 +205,9 @@
       });
     };
     newPage();
-    put(l.place, { font: '700 40px ' + FONT, lh: 58, color: '#1b2a4a', center: true });
+    // 第一行用活動名稱去掉結尾的「月票抽籤線上登記」之類字樣（例：116年度台中西區大墩文化中心平面停車場）
+    const head = String(l.title || '').replace(/(汽車|機車|汽機車|汽、機車)?(停車)?(月票|月租).*$/, '').trim() || l.place;
+    put(head, { font: '700 40px ' + FONT, lh: 58, color: '#1b2a4a', center: true });
     put('月票登記及抽籤作業辦法', { font: '700 40px ' + FONT, lh: 58, color: '#1b2a4a', center: true });
     y += 14;
     const NUM = '一二三四五六七八九十';
