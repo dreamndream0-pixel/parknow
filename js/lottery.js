@@ -205,8 +205,8 @@
       });
     };
     newPage();
+    put(l.place, { font: '700 40px ' + FONT, lh: 58, color: '#1b2a4a', center: true });
     put('月票登記及抽籤作業辦法', { font: '700 40px ' + FONT, lh: 58, color: '#1b2a4a', center: true });
-    put(l.place, { font: '400 24px ' + FONT, lh: 38, color: '#555', center: true });
     y += 14;
     const NUM = '一二三四五六七八九十';
     pdfSections(l).forEach(([title, ps], i) => {
