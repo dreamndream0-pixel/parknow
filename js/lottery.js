@@ -133,6 +133,31 @@
     setMeta('meta[property="og:url"]', { property: 'og:url', content: pageUrl });
     setMeta('meta[property="og:title"]', { property: 'og:title', content: l.title + '｜富格停車' });
     setMeta('meta[property="og:description"]', { property: 'og:description', content: pageDesc });
+    // 結構化資料：麵包屑＋這場登記活動（給搜尋引擎看的加值資訊）
+    const ld = document.getElementById('ld-page');
+    if (ld) {
+      const SITE = 'https://fugoparking.com/';
+      const fees = String(l.fee || '').match(/[\d,]{3,}/g) || [];
+      const price = l.rent_fee || (fees.length ? Number(fees[0].replace(/,/g, '')) : null);
+      ld.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: '富格停車', item: SITE },
+            { '@type': 'ListItem', position: 2, name: '抽籤登記', item: SITE + 'lottery.html' },
+            { '@type': 'ListItem', position: 3, name: l.place, item: pageUrl }] },
+          Object.assign({
+            '@type': 'Event', '@id': pageUrl + '#event', name: l.title, url: pageUrl, description: pageDesc,
+            startDate: l.reg_start, endDate: l.reg_end,
+            eventStatus: 'https://schema.org/EventScheduled',
+            eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+            location: { '@type': 'VirtualLocation', url: pageUrl },
+            image: SITE + 'assets/hero-entrance.jpg',
+            organizer: { '@type': 'Organization', '@id': SITE + '#org', name: '富格停車 FUGO PARKING', url: SITE },
+            about: { '@type': 'ParkingFacility', name: l.place, address: { '@type': 'PostalAddress', addressLocality: l.district || '', addressRegion: l.city || '', addressCountry: 'TW' } },
+          }, price ? { offers: { '@type': 'Offer', price: String(price), priceCurrency: 'TWD', url: pageUrl, availability: p === 'open' ? 'https://schema.org/InStock' : p === 'soon' ? 'https://schema.org/PreOrder' : 'https://schema.org/SoldOut', validFrom: l.reg_start, description: '月租費（每月）' } } : {})],
+      });
+    }
     const box = el('div', { class: 'lt-reg', id: 'lt-reg' }, note('載入中…'));
     const secs = secsOf(l);
     fill(root, 
