@@ -16,6 +16,14 @@
 - [最新消息](https://fugoparking.com/news.html): 官方公告、服務指南、月租抽籤公告。
 - [隱私權政策](https://fugoparking.com/privacy.html)
 
+## 停車知識
+- [停車知識專區](https://fugoparking.com/guide.html)
+- [月租車位怎麼選](https://fugoparking.com/guide-monthly-parking.html): 臨停、月租、抽籤的差別與簽約前要確認的事。
+- [公有停車場月票抽籤怎麼運作](https://fugoparking.com/guide-parking-lottery.html): 登記、抽籤、正取備取到繳費的流程。
+- [停車場收費怎麼看](https://fugoparking.com/guide-parking-fees.html): 計時、分段費率、當日最高與月租。
+- [閒置土地做停車場](https://fugoparking.com/guide-land-to-parking.html): 自己經營、土地出租、委託經營的比較。
+- [停車場委託經營是什麼](https://fugoparking.com/guide-parking-management.html): 業者負責的工作、適合的場地與合作流程。
+
 ## 聯絡方式
 - 客服專線：0800-899-969
 - LINE 官方帳號：@fugo

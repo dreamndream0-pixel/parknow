@@ -896,3 +896,31 @@ body.pub > .ph,body.pub > .pf{flex:none}
 .lt-pdf{margin:-8px 0 22px}
 .lt-pdf .btn{display:inline-flex;align-items:center;gap:8px}
 .lt-pdf .ico{width:18px;height:18px}
+
+/* 停車知識 */
+.guide-meta{margin-top:10px;font-size:13px;color:var(--muted)}
+.guide-crumb{margin-bottom:12px;font-size:14px;color:var(--muted)}
+.guide-crumb a{color:var(--o-d);font-weight:700;text-decoration:none}
+.guide-page .page-p{margin-bottom:12px}
+.guide-ul{margin:0 0 14px 1.4em;color:#33415a}
+.guide-ul li{margin-bottom:8px}
+.guide-ul strong{color:var(--navy)}
+.guide-table{overflow-x:auto;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.guide-table table{width:100%;min-width:520px;border-collapse:collapse;font-size:14.5px}
+.guide-table th,.guide-table td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:#33415a}
+.guide-table thead th{background:var(--soft);color:var(--navy);font-weight:700;white-space:nowrap}
+.guide-table tbody th{color:var(--navy);font-weight:700;white-space:nowrap}
+.guide-table tr:last-child th,.guide-table tr:last-child td{border-bottom:none}
+.guide-list{list-style:none;display:grid;gap:12px}
+.guide-card{display:block;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff;text-decoration:none;transition:border-color .2s,transform .2s}
+.guide-card:hover{border-color:var(--o);transform:translateY(-2px)}
+.guide-card strong{display:block;font-size:17px;color:var(--navy);line-height:1.45}
+.guide-card span{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.pf-links{display:inline-flex;gap:16px}
+@media (max-width:560px){
+  .guide-ul,.guide-table table{font-size:13px}
+  .guide-table th,.guide-table td{padding:9px 10px}
+  .guide-card{padding:14px}
+  .guide-card strong{font-size:14.5px}
+  .guide-card span{font-size:12.5px}
+}

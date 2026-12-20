@@ -84,6 +84,7 @@
       group('park', '停車據點', [['地圖找車位', 'index.html#find'], ['據點列表', 'lots.html']], true),
       group('calendar', '月租服務', [['抽籤登記', 'lottery.html'], ['月租申請', 'login.html?next=apply'], ['進度查詢', 'login.html?next=apps']], true),
       link('megaphone', '最新消息', 'news.html'),
+      link('info', '停車知識', 'guide.html'),
       link('info', '關於富格', 'about.html'),
       link('pin', '合作洽詢', 'cooperation.html'),
       link('phone', '聯絡我們', 'contact.html')));
@@ -177,6 +178,7 @@
   }
   navDropdown(['lots.html', '#find'], [['地圖找車位', page === 'find' ? '#find' : 'index.html#find'], ['據點列表', 'lots.html']]);
   navDropdown(['monthly.html', '#monthly'], [['抽籤登記', 'lottery.html'], ['月租申請', 'login.html?next=apply'], ['進度查詢', 'login.html?next=apps'], ['申請流程', 'monthly.html']], page === 'monthly');
+  navDropdown('news.html', [['最新消息', 'news.html'], ['停車知識', 'guide.html']]);
   navDropdown('contact.html', [['聯絡我們', 'contact.html'], ['線上客服', openSheet]]);
 
   // ── 手機底部列 ──
